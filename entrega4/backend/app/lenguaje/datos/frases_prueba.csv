@@ -1,0 +1,101 @@
+intencion,frase
+existencias,cuántas latitas me quedan
+existencias,me puedes decir cuantas botellas de agua hay
+existencias,tengo suficientes snacks en la vitrina
+existencias,cuantos paquetes de papas hay en este momento
+existencias,dime el numero de cafes disponibles
+existencias,cuantas unidades de gaseosa tengo
+existencias,que tanto inventario tenemos
+existencias,cuantas frutas me quedan
+existencias,cuántos jugos hay
+existencias,hay manzanas todavía
+ventas,cuántos productos vendimos el día de hoy
+ventas,cuanto dinero hicimos ayer
+ventas,me dices las ventas de gaseosa de la semana
+ventas,cuántas unidades se han vendido en los últimos 30 dias
+ventas,a cuánto asciende lo vendido hoy
+ventas,cuantos cafes se han vendido este mes
+ventas,cual fue el total de ventas de ayer
+ventas,cuantas botellas salieron hoy
+ventas,cuánto llevamos de ingresos esta semana
+ventas,como van las ventas de snacks
+mas_vendido,cual es el producto de mayor venta
+mas_vendido,que producto se vendio mas esta semana
+mas_vendido,dime el articulo mas vendido
+mas_vendido,cuál es el que más sale en el mes
+mas_vendido,qué producto es el más pedido por los clientes
+mas_vendido,cual se vende mas ayer
+mas_vendido,quien lidera en ventas hoy
+mas_vendido,cuál es el producto que más se lleva la gente
+mas_vendido,el mas vendido en total cual es
+mas_vendido,qué producto tiene más ventas
+stock_bajo,que productos se estan agotando
+stock_bajo,hay algo que reponer
+stock_bajo,dime cuales productos tienen pocas unidades
+stock_bajo,qué toca comprar para la vitrina
+stock_bajo,algun producto por debajo del minimo
+stock_bajo,cuáles están agotados
+stock_bajo,necesito saber que productos reponer hoy
+stock_bajo,tenemos productos con stock critico
+stock_bajo,que productos faltan
+stock_bajo,qué se esta acabando en la vitrina
+precio,cuanto cuesta el jugo
+precio,dime el valor de la gaseosa
+precio,a cuánto vendemos el café
+precio,cuál es el precio de las galletas
+precio,cuánto me cuesta una manzana
+precio,qué precio tienen los snacks
+precio,a como esta la lata
+precio,cuanto vale cada botella
+precio,dime la lista de precios de los productos
+precio,en cuanto se vende el tinto
+ultimo_movimiento,cuál fue el último producto que se retiró
+ultimo_movimiento,dime qué paso por última vez en la vitrina
+ultimo_movimiento,cual fue la ultima cosa que se vendio
+ultimo_movimiento,hace cuanto se vendió algo
+ultimo_movimiento,cuál fue el movimiento más reciente de la vitrina
+ultimo_movimiento,qué fue lo ultimo que se repuso
+ultimo_movimiento,cuando fue la ultima reposicion
+ultimo_movimiento,que ha pasado recientemente en la vitrina
+ultimo_movimiento,cuál es la última salida registrada
+ultimo_movimiento,dime la ultima venta que se registro
+saludo,hola buen dia
+saludo,buenas tardes cómo estás
+saludo,hey qué tal
+saludo,muy buenas
+saludo,hola de nuevo asistente
+saludo,buenos dias asistente
+saludo,qué onda
+saludo,saludos asistente
+saludo,hola cómo has estado
+saludo,cómo amaneció
+ayuda,qué cosas puedo preguntarte
+ayuda,cómo puedo usar esta función
+ayuda,ayúdame a entender qué haces
+ayuda,qué sabes decirme
+ayuda,qué funciones tienes
+ayuda,no entiendo cómo funciona
+ayuda,dame una lista de lo que puedo preguntar
+ayuda,que me puedes ofrecer
+ayuda,para que sirve este asistente
+ayuda,necesito una guia de uso
+agradecimiento,gracias por la respuesta
+agradecimiento,muchas gracias asistente
+agradecimiento,te lo agradezco
+agradecimiento,ok perfecto muchas gracias
+agradecimiento,gracias eso era lo que necesitaba
+agradecimiento,muy amable por tu ayuda
+agradecimiento,gracias de nuevo
+agradecimiento,excelente muchas gracias
+agradecimiento,mil gracias por todo
+agradecimiento,gracias muy útil
+desconocida,dime la capital de Japón
+desconocida,me puedes decir la hora exacta
+desconocida,dime algo gracioso para reírme
+desconocida,va a hacer frío esta noche
+desconocida,cuál fue el marcador del clásico
+desconocida,pon música
+desconocida,cuánto es dos más dos
+desconocida,cómo llego a la terminal de buses
+desconocida,recomiéndame algo para ver esta noche
+desconocida,cómo se dice perro en alemán

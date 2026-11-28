@@ -1,0 +1,320 @@
+intencion,frase
+existencias,cuántas latas hay
+existencias,cuantas gaseosas quedan
+existencias,cuántas botellas tengo en la vitrina
+existencias,cuántos cafés quedan
+existencias,cuantos paquetes hay disponibles
+existencias,cuántas frutas hay en la vitrina
+existencias,dime cuántas unidades hay
+existencias,qué existencias tengo
+existencias,cuánto inventario hay
+existencias,cuantos productos hay en la vitrina
+existencias,cuántas unidades quedan de agua
+existencias,hay gaseosa
+existencias,tenemos café
+existencias,aún queda jugo
+existencias,cuántos snacks me quedan
+existencias,cuantas manzanas hay
+existencias,dame el inventario
+existencias,cuál es el inventario actual
+existencias,cuántos vasos de café hay
+existencias,cuánto queda de gaseosa
+existencias,me quedan papas
+existencias,cuantas coca colas tenemos
+existencias,cuantos tintos hay disponibles
+existencias,dime las existencias de la vitrina
+existencias,qué hay en la vitrina
+existencias,cuantas unidades de fruta quedan
+existencias,cuántas galletas tenemos
+existencias,cuantas aguas hay
+existencias,cuantos bananos quedan
+existencias,queda algo de jugo
+existencias,cuantas latas tengo ahora
+existencias,cuanto stock hay de paquetes
+ventas,cuánto vendimos hoy
+ventas,cuántas ventas hubo hoy
+ventas,cuantas latas se vendieron hoy
+ventas,cuánto se vendió ayer
+ventas,cuánto vendí esta semana
+ventas,cuántas botellas se han vendido
+ventas,cuánto he vendido en total
+ventas,cuánto dinero entró hoy
+ventas,cuanto se facturó hoy
+ventas,dime las ventas del día
+ventas,cuántos cafés se vendieron ayer
+ventas,cuánto vendimos este mes
+ventas,cuántos ingresos llevamos hoy
+ventas,cuales son las ventas de la semana
+ventas,cuánto se ha vendido de gaseosa
+ventas,cuántas unidades se vendieron hoy
+ventas,cuanto llevamos vendido
+ventas,cuánta plata hemos hecho hoy
+ventas,cuántos paquetes se vendieron esta semana
+ventas,dame el total de ventas
+ventas,cuántas frutas se han vendido en el mes
+ventas,que tal van las ventas hoy
+ventas,cuanto se vendio de agua ayer
+ventas,cuánto vendimos en los últimos siete días
+ventas,cuantas ventas llevamos
+ventas,cuánto he ganado hoy
+ventas,cuantos tintos vendimos hoy
+ventas,total vendido esta semana
+ventas,cuántos retiros hubo hoy
+ventas,cuantas unidades salieron ayer
+ventas,cuanto ingreso hubo este mes
+ventas,cuánto se vendió en total de snacks
+ventas,cuantas ventas tuvimos ayer
+mas_vendido,cuál es el producto más vendido
+mas_vendido,cual es el producto que más se vende
+mas_vendido,qué se vende más
+mas_vendido,qué es lo más vendido hoy
+mas_vendido,cuál es el más vendido de la semana
+mas_vendido,dime el producto estrella
+mas_vendido,qué producto vende más
+mas_vendido,cual se vendió más ayer
+mas_vendido,cuál es el producto más popular
+mas_vendido,cuál es el más vendido este mes
+mas_vendido,que producto es el que más sale
+mas_vendido,dime cuál se vende más
+mas_vendido,producto más vendido
+mas_vendido,cual es el producto con más ventas
+mas_vendido,qué es lo que más se llevan los clientes
+mas_vendido,cuál es el top de ventas
+mas_vendido,cuál producto se vendió más en total
+mas_vendido,qué producto se mueve más
+mas_vendido,cuál es el favorito de los clientes
+mas_vendido,cual es el articulo mas vendido de hoy
+mas_vendido,que es lo que mas se vende en la cafeteria
+mas_vendido,cuál es el producto más pedido
+mas_vendido,dime el más vendido de esta semana
+mas_vendido,qué producto lidera las ventas
+mas_vendido,cuál ha sido el más vendido ayer
+mas_vendido,que producto se vende mas
+mas_vendido,cual es el mas vendido del mes
+mas_vendido,qué es lo que más rota
+mas_vendido,quién es el producto más vendido en total
+mas_vendido,qué producto es el número uno en ventas
+mas_vendido,cuál es el producto que más compran
+mas_vendido,dime qué producto se vendió más hoy
+stock_bajo,qué productos tienen stock bajo
+stock_bajo,qué se está acabando
+stock_bajo,qué hay que reponer
+stock_bajo,qué productos están por agotarse
+stock_bajo,hay algo con poco stock
+stock_bajo,qué productos están agotados
+stock_bajo,cuáles productos se acabaron
+stock_bajo,qué necesito reponer
+stock_bajo,qué me falta
+stock_bajo,hay productos por debajo del mínimo
+stock_bajo,dime los productos con poco inventario
+stock_bajo,qué toca reponer hoy
+stock_bajo,que productos estan bajos
+stock_bajo,cuáles están por acabarse
+stock_bajo,algun producto se esta agotando
+stock_bajo,avísame qué se está agotando
+stock_bajo,que producto tiene poco stock
+stock_bajo,qué hay que resurtir
+stock_bajo,hay alertas de stock
+stock_bajo,cuáles productos están en nivel bajo
+stock_bajo,que esta escaso en la vitrina
+stock_bajo,qué se acabó
+stock_bajo,necesito saber qué reponer
+stock_bajo,hay algo por agotarse
+stock_bajo,que productos estan casi agotados
+stock_bajo,cuales productos hay que comprar
+stock_bajo,dime qué está bajo en inventario
+stock_bajo,qué productos necesitan reposición
+stock_bajo,tengo algo en nivel crítico
+stock_bajo,qué estamos quedando sin
+stock_bajo,cuales se estan acabando
+stock_bajo,hay algún producto sin existencias
+precio,cuánto cuesta la gaseosa
+precio,cual es el precio del café
+precio,a cuánto está el agua
+precio,cuánto vale la fruta
+precio,dime los precios
+precio,cuánto cuesta cada producto
+precio,qué precio tiene el snack
+precio,cuánto sale una lata
+precio,a cómo está el jugo
+precio,precio de las papas
+precio,cuanto vale un tinto
+precio,cuál es el precio de la botella
+precio,dime cuánto cuestan las galletas
+precio,cuánto cobramos por el café
+precio,qué precio tiene la manzana
+precio,cuánto cuesta una coca cola
+precio,a cuanto vendemos el paquete
+precio,cuanto vale el vaso de café
+precio,dame la lista de precios
+precio,cuál es el valor de la lata
+precio,cuanto cuesta el agua
+precio,en cuánto está el banano
+precio,cuánto vale cada cosa
+precio,qué valor tiene la gaseosa
+precio,cuanto cobro por una fruta
+precio,a como esta el cafe
+precio,cuanto cuestan los paquetes
+precio,precio de la gaseosa
+precio,cuál es el costo del jugo
+precio,cuánto cuesta un snack
+precio,cuanto valen las botellas
+ultimo_movimiento,cuál fue el último movimiento
+ultimo_movimiento,qué fue lo último que pasó
+ultimo_movimiento,cuál fue la última venta
+ultimo_movimiento,qué se llevaron por última vez
+ultimo_movimiento,cual fue el ultimo retiro
+ultimo_movimiento,cuándo fue el último movimiento
+ultimo_movimiento,qué fue lo último que se vendió
+ultimo_movimiento,dime el último movimiento
+ultimo_movimiento,cuál fue la última reposición
+ultimo_movimiento,qué movimiento hubo recién
+ultimo_movimiento,ultimo movimiento de la vitrina
+ultimo_movimiento,qué acaba de pasar
+ultimo_movimiento,cuando fue la ultima venta
+ultimo_movimiento,quién se llevó algo hace poco
+ultimo_movimiento,que fue lo ultimo que se retiro
+ultimo_movimiento,qué es lo más reciente que se registró
+ultimo_movimiento,cuál fue el último producto que salió
+ultimo_movimiento,hace cuánto fue el último movimiento
+ultimo_movimiento,cuál es el movimiento más reciente
+ultimo_movimiento,qué se vendió recién
+ultimo_movimiento,dime la ultima reposicion
+ultimo_movimiento,cuál fue el último producto que repusieron
+ultimo_movimiento,qué fue lo último que se registró
+ultimo_movimiento,hubo algun movimiento hace un rato
+ultimo_movimiento,qué fue lo ultimo que sacaron de la vitrina
+ultimo_movimiento,cuál fue la última lata que se vendió
+ultimo_movimiento,dime lo ultimo que paso
+ultimo_movimiento,cuál fue la última actividad
+ultimo_movimiento,cuándo se vendió algo por última vez
+ultimo_movimiento,que paso hace un momento
+ultimo_movimiento,cuál fue el último café que se vendió
+saludo,hola
+saludo,buenos días
+saludo,buenas tardes
+saludo,buenas noches
+saludo,buenas
+saludo,hola qué tal
+saludo,hola asistente
+saludo,hey
+saludo,qué más
+saludo,hola cómo estás
+saludo,saludos
+saludo,buen día
+saludo,hola buenos días
+saludo,ey hola
+saludo,qué hubo
+saludo,hola buenas tardes
+saludo,hola de nuevo
+saludo,cómo vas
+saludo,buenas noches asistente
+saludo,holi
+saludo,qué tal
+saludo,hola oye
+saludo,muy buenos días
+saludo,hola cómo te va
+saludo,buenas tardes asistente
+saludo,hola otra vez
+saludo,bien el dia hola
+saludo,hola amigo
+saludo,quiubo
+saludo,buenas como estas
+saludo,hello
+ayuda,ayuda
+ayuda,qué puedes hacer
+ayuda,qué sabes hacer
+ayuda,cómo funciona esto
+ayuda,qué te puedo preguntar
+ayuda,necesito ayuda
+ayuda,para qué sirves
+ayuda,qué cosas me puedes decir
+ayuda,cómo te uso
+ayuda,qué comandos entiendes
+ayuda,ayúdame
+ayuda,que puedo preguntarte
+ayuda,dime qué sabes responder
+ayuda,en qué me puedes ayudar
+ayuda,cuáles son tus funciones
+ayuda,explícame cómo usarte
+ayuda,qué preguntas entiendes
+ayuda,no sé qué preguntar
+ayuda,muéstrame las opciones
+ayuda,cómo se usa el asistente
+ayuda,que haces
+ayuda,dame ejemplos de preguntas
+ayuda,qué opciones tengo
+ayuda,ayuda por favor
+ayuda,como funciona el asistente
+ayuda,qué temas manejas
+ayuda,que sabes responder
+ayuda,me puedes ayudar
+ayuda,necesito que me expliques qué haces
+ayuda,qué se te puede preguntar
+ayuda,cuáles son los comandos
+agradecimiento,gracias
+agradecimiento,muchas gracias
+agradecimiento,mil gracias
+agradecimiento,te agradezco
+agradecimiento,gracias por la información
+agradecimiento,muy amable gracias
+agradecimiento,listo gracias
+agradecimiento,perfecto gracias
+agradecimiento,genial gracias
+agradecimiento,ok gracias
+agradecimiento,gracias asistente
+agradecimiento,te lo agradezco mucho
+agradecimiento,excelente gracias
+agradecimiento,gracias por tu ayuda
+agradecimiento,muchas gracias por todo
+agradecimiento,vale gracias
+agradecimiento,super gracias
+agradecimiento,gracias eso es todo
+agradecimiento,muy bien gracias
+agradecimiento,gracias por responder
+agradecimiento,te doy las gracias
+agradecimiento,chévere gracias
+agradecimiento,mil gracias asistente
+agradecimiento,gracias buen trabajo
+agradecimiento,entendido gracias
+agradecimiento,muy amable
+agradecimiento,gracias por todo
+agradecimiento,eso era todo gracias
+agradecimiento,gracias de verdad
+agradecimiento,muchisimas gracias
+agradecimiento,gracias hasta luego
+desconocida,qué hora es
+desconocida,cuál es la capital de Colombia
+desconocida,cuéntame un chiste
+desconocida,cómo está el clima hoy
+desconocida,quién ganó el partido
+desconocida,pon una canción
+desconocida,cuánto es cinco por ocho
+desconocida,dónde queda el banco
+desconocida,qué película me recomiendas
+desconocida,traduce esto al inglés
+desconocida,cómo se llama el presidente
+desconocida,cuántos empleados tengo
+desconocida,a qué hora abre la cafetería
+desconocida,qué día es hoy
+desconocida,abre la puerta
+desconocida,cómo preparo un tinto
+desconocida,cuál es tu color favorito
+desconocida,cómo te llamas
+desconocida,cuéntame una historia
+desconocida,enciende la luz
+desconocida,dónde queda el baño
+desconocida,qué receta de arroz me sirve
+desconocida,cuántos habitantes tiene Bogotá
+desconocida,quién descubrió América
+desconocida,llama a mi mamá
+desconocida,qué puedo comer hoy de almuerzo
+desconocida,cuánto falta para el fin de semana
+desconocida,envía un correo al proveedor
+desconocida,cuál es el mejor equipo de fútbol
+desconocida,mañana va a llover
+desconocida,cuánto está el dólar
+desconocida,háblame de ti
+desconocida,dame un consejo para la vida
+desconocida,sabes cantar
+desconocida,a qué hora cierra el supermercado
