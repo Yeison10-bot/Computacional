@@ -4,7 +4,7 @@ import { COLORES_CLASE, FASES, TIPOS_MOVIMIENTO, api, hora, pesos } from "../api
 import { useAvisos } from "../componentes/Avisos.jsx";
 import { useCamaraNavegador } from "../componentes/CamaraNavegador.jsx";
 import { useSesion } from "../componentes/Sesion.jsx";
-import { callar, guardarAnuncios, hablar, leerAnuncios, sintesisDisponible } from "../voz.js";
+import { callar, guardarAnuncios, hablar, leerAnuncios } from "../voz.js";
 import {
   IconoAlerta, IconoCamara, IconoFlecha, IconoInfo, IconoPlay, IconoStop, IconoSubir, IconoVision,
 } from "../componentes/Iconos.jsx";
@@ -129,6 +129,7 @@ function EnVivo({ productos }) {
   const [archivo, setArchivo] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [anunciar, setAnunciar] = useState(leerAnuncios);
+  const avisoVozMostrado = useRef(false);
   const eventosVistos = useRef(null); // null hasta la primera lectura: lo que ya existía no se anuncia
 
   useEffect(() => {
@@ -156,14 +157,24 @@ function EnVivo({ productos }) {
       const existencias = estado.estable?.[ev.categoria] ?? producto?.cantidad;
       return frasesDeAnuncio(ev, producto, existencias);
     });
-    hablar(frases.join(" "));
+    anunciarEnVoz(frases.join(" "));
   }, [estado, anunciar, productos]);
+
+  // La voz es local (backend): si falla se avisa una sola vez y el monitoreo sigue igual.
+  function anunciarEnVoz(texto) {
+    hablar(texto).catch((e) => {
+      if (avisoVozMostrado.current) return;
+      avisoVozMostrado.current = true;
+      avisar(`No se pudo anunciar en voz alta: ${e.message}`, "error");
+    });
+  }
 
   function alternarAnuncios() {
     const nuevo = !anunciar;
     setAnunciar(nuevo);
     guardarAnuncios(nuevo);
-    if (nuevo) hablar("Anuncios en voz alta activados."); else callar();
+    avisoVozMostrado.current = false;
+    if (nuevo) anunciarEnVoz("Anuncios en voz alta activados."); else callar();
   }
 
   async function buscarCamaras() {
@@ -406,12 +417,10 @@ function EnVivo({ productos }) {
             <h2>Eventos registrados</h2>
             <Link to="/historial" className="migas">Historial</Link>
           </div>
-          {sintesisDisponible() && (
-            <label className="check" style={{ marginBottom: 12 }}>
-              <input type="checkbox" checked={anunciar} onChange={alternarAnuncios} />
-              Anunciar en voz alta las ventas y reposiciones
-            </label>
-          )}
+          <label className="check" style={{ marginBottom: 12 }}>
+            <input type="checkbox" checked={anunciar} onChange={alternarAnuncios} />
+            Anunciar en voz alta las ventas y reposiciones
+          </label>
           {estado.eventos.length === 0 ? (
             <p className="subtitulo">Cuando alguien retire o reponga un producto, aparecerá aquí al instante.</p>
           ) : (

@@ -30,6 +30,32 @@ async function mensajeDeError(respuesta) {
   return `Error ${respuesta.status} en el servidor`;
 }
 
+// Petición con cuerpo multipart (subida de audio). Devuelve el JSON de la respuesta.
+// mensajes: textos propios para ciertos códigos de estado (por ejemplo 413).
+async function enviarFormulario(ruta, campos, mensajes = {}) {
+  const datos = new FormData();
+  for (const [k, v] of Object.entries(campos)) {
+    if (v === undefined || v === null) continue;
+    if (v instanceof Blob) datos.append(k, v, nombreDeAudio(v));
+    else datos.append(k, v);
+  }
+  const r = await fetch(ruta, { method: "POST", body: datos });
+  if (!r.ok) {
+    if (r.status === 401) window.dispatchEvent(new Event("sesion-vencida"));
+    const error = new Error(mensajes[r.status] ?? (await mensajeDeError(r)));
+    error.estado = r.status;
+    throw error;
+  }
+  return r.json();
+}
+
+// El backend decodifica el audio por su contenido; la extensión solo ayuda a identificarlo.
+function nombreDeAudio(blob) {
+  const tipo = blob.type || "";
+  const extension = tipo.includes("webm") ? "webm" : tipo.includes("ogg") ? "ogg" : tipo.includes("mp4") ? "m4a" : tipo.includes("wav") ? "wav" : "audio";
+  return `grabacion.${extension}`;
+}
+
 const consulta = (params) => {
   const limpio = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ""));
   const texto = new URLSearchParams(limpio).toString();
@@ -85,6 +111,38 @@ export const api = {
   // Asistente de voz: el texto reconocido se envía al clasificador de intenciones del backend.
   preguntarAsistente: (texto) => pedir("POST", "/api/asistente/preguntar", { texto }),
   modeloAsistente: () => pedir("GET", "/api/asistente/modelo"),
+
+  // Voz local: reconocimiento, síntesis y modelos en el backend (nada sale a internet).
+  modelosVoz: () => pedir("GET", "/api/voz/modelos"),
+  transcribirAudio: (audio, modelo) =>
+    enviarFormulario("/api/voz/transcribir", { audio, modelo }, {
+      413: "El audio es demasiado largo o pesado (máximo 30 segundos). Haz una pregunta más corta.",
+      400: "No se pudo leer el audio grabado. Intenta de nuevo.",
+    }),
+  // Devuelve { audio: Blob, modelo, tiempo_s }.
+  sintetizarVoz: async (texto) => {
+    const r = await fetch("/api/voz/sintetizar", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto }),
+    });
+    if (!r.ok) {
+      if (r.status === 401) window.dispatchEvent(new Event("sesion-vencida"));
+      throw new Error(await mensajeDeError(r));
+    }
+    return { audio: await r.blob(), modelo: r.headers.get("X-Modelo"), tiempo_s: Number(r.headers.get("X-Tiempo-S")) || null };
+  },
+
+  // Dataset de voz: frases que el usuario graba para evaluar el reconocimiento.
+  frasesGrabacion: (hablante, conjunto) => pedir("GET", `/api/voz/grabaciones/frases${consulta({ hablante, conjunto })}`),
+  subirGrabacion: (audio, hablante, fraseId, conjunto) =>
+    enviarFormulario("/api/voz/grabaciones", { audio, hablante, frase_id: fraseId, conjunto }, {
+      413: "La grabación es demasiado larga o pesada. Grábala de nuevo, más corta.",
+      400: "No se pudo leer el audio grabado. Intenta de nuevo.",
+    }),
+  urlGrabacion: (hablante, fraseId) =>
+    `/api/voz/grabaciones/audio/${encodeURIComponent(hablante)}/${encodeURIComponent(fraseId)}`,
+  borrarGrabacion: (hablante, fraseId) =>
+    pedir("DELETE", `/api/voz/grabaciones/${encodeURIComponent(hablante)}/${encodeURIComponent(fraseId)}`),
+
   iniciarMonitor: (fuente) => pedir("POST", "/api/monitor/iniciar", { fuente }),
   detenerMonitor: () => pedir("POST", "/api/monitor/detener"),
   camaras: () => pedir("GET", "/api/monitor/camaras"),

@@ -11,6 +11,7 @@ como **reposición**.
 En el cuarto corte se añade **lenguaje natural**: un asistente de voz al que se le pregunta en español
 ("¿cuántas latas hay?", "¿cuánto vendimos hoy?") y responde hablando con los datos reales del inventario.
 Un clasificador de intenciones entrenado con frases propias entiende la pregunta (ver [docs/04_lenguaje_natural.md](docs/04_lenguaje_natural.md)).
+La voz se reconoce y se sintetiza **en el propio equipo con modelos locales** (Whisper y Piper), sin servicios en la nube.
 
 ## Estructura
 
@@ -24,7 +25,9 @@ Un clasificador de intenciones entrenado con frases propias entiende la pregunta
 | `vision/modelos/` | Pesos entrenados |
 | `backend/` | API con FastAPI |
 | `backend/app/lenguaje/` | Asistente de voz: clasificador de intenciones, frases de entrenamiento y prueba, entidades y respuestas |
-| `backend/tests/` | Pruebas automáticas (pytest) del asistente |
+| `backend/app/voz/` | Voz local: decodificación de audio, detección de voz (Silero VAD), reconocimiento (faster-whisper) y síntesis (Piper) |
+| `backend/tests/` | Pruebas automáticas (pytest) del asistente y de la voz |
+| `modelos_voz/` | Modelos de voz descargados (no se versiona; se crea con el paso de descarga) |
 | `database/` | Esquema SQL y datos iniciales |
 | `frontend/` | Interfaz web con React + Vite |
 
@@ -44,6 +47,9 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe vision\verificar_entorno.py
+
+# 1b. Modelos de voz locales (~0,6 GB, una sola vez; después la voz funciona sin internet)
+.\.venv\Scripts\python.exe -m backend.app.voz.descargar_modelos
 
 # 2. Configuración: copiar la plantilla y escribir la contraseña de PostgreSQL
 Copy-Item .env.example .env
@@ -86,6 +92,12 @@ Pruebas automáticas (requiere `pip install pytest`):
 
 Si el archivo del modelo falta o no se puede leer, la API lo entrena en memoria al primer uso y sigue funcionando.
 
+La voz usa modelos locales: Silero VAD (detecta si hay voz), Whisper `small` con faster-whisper (voz a texto) y
+Piper `es_MX-claude-high` (texto a voz). Se descargan una sola vez con `python -m backend.app.voz.descargar_modelos`
+(lo hace `instalar.ps1`) y quedan en `modelos_voz/`. En una GPU NVIDIA se usa `float16` y en CPU `int8`; para una
+CPU lenta se puede poner `VOZ_STT_MODELO=base` en el `.env`. Detalles, configuración y tiempos en
+[docs/04_lenguaje_natural.md](docs/04_lenguaje_natural.md), sección 10.
+
 ## Interfaz web
 
 | Sección | Para qué sirve |
@@ -99,4 +111,4 @@ Si el archivo del modelo falta o no se puede leer, la API lo entrena en memoria 
 | Etiquetar | Dibujar las cajas de cada producto, con atajos de teclado |
 | Exportar dataset | Ver el balance de cajas por categoría y generar `datos/dataset` en formato YOLO, dividido por video |
 | Entrenar modelo | Entrenar YOLO11n en la GPU con el dataset exportado: avance por época, curvas, métricas por categoría en validación y prueba, matriz de confusión. Al terminar, el modelo nuevo (`vision/modelos/best.pt`) reemplaza al provisional |
-| Asistente de voz | Preguntar con la voz o escribiendo ("¿cuántas latas hay?", "¿cuál es el producto más vendido?") y escuchar la respuesta. Muestra la intención detectada, la confianza, las entidades reconocidas y las métricas del clasificador. Requiere Chrome o Edge, internet y `localhost` o HTTPS |
+| Asistente de voz | Preguntar con la voz o escribiendo ("¿cuántas latas hay?", "¿cuál es el producto más vendido?") y escuchar la respuesta. Muestra la intención detectada, la confianza, las entidades reconocidas y las métricas del clasificador. La voz se procesa en el servidor con modelos locales (no necesita internet una vez descargados); el micrófono requiere `localhost` o HTTPS |

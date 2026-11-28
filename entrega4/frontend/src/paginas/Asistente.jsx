@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { IconoAlerta } from "../componentes/Iconos.jsx";
-import { reconocimientoDisponible } from "../voz.js";
+import { grabacionDisponible } from "../voz.js";
 
-// Explica cómo funciona el asistente de voz y muestra las métricas del clasificador
-// de intenciones (GET /api/asistente/modelo). El panel flotante está en componentes/Asistente.jsx.
+// Explica la canalización local del asistente de voz, muestra los modelos en uso
+// (GET /api/voz/modelos) y las métricas del clasificador de intenciones
+// (GET /api/asistente/modelo). El panel flotante está en componentes/Asistente.jsx.
 
-const PASOS = ["Voz", "Texto", "Intención y entidades", "Consulta al inventario", "Respuesta", "Voz"];
+const PASOS = [
+  "Micrófono", "Detección de voz (VAD)", "Reconocimiento de voz", "Intención y entidades",
+  "Consulta al inventario", "Respuesta", "Síntesis de voz",
+];
 const pct = (v) => (v == null ? "—" : `${(v * 100).toFixed(1)} %`);
 
 function TablaComparacion({ filas }) {
@@ -83,12 +88,48 @@ function MatrizConfusion({ matriz }) {
   );
 }
 
+function EstadoCarga({ cargado }) {
+  return <span className={`etiqueta ${cargado ? "ok" : ""}`}>{cargado ? "cargado" : "se carga al usarlo"}</span>;
+}
+
+// Modelos de voz que usa el backend; todos corren en este equipo.
+function ModelosVoz({ modelos, error }) {
+  if (error) return <div className="alerta error"><IconoAlerta /><span>{error}</span></div>;
+  if (!modelos) return <p className="subtitulo">Cargando modelos de voz…</p>;
+  const { stt, tts, vad } = modelos;
+  const filas = [
+    { etapa: "Reconocimiento de voz (ASR)", motor: stt?.motor, modelo: stt?.modelo, extra: stt?.dispositivo && `en ${stt.dispositivo}`, cargado: stt?.cargado },
+    { etapa: "Detección de voz (VAD)", motor: vad?.motor, modelo: "—", cargado: vad?.cargado },
+    { etapa: "Síntesis de voz (TTS)", motor: tts?.motor, modelo: tts?.voz, cargado: tts?.cargado },
+  ];
+  return (
+    <div className="tabla-scroll">
+      <table>
+        <thead><tr><th>Etapa</th><th>Motor</th><th>Modelo o voz</th><th>Estado</th></tr></thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr key={f.etapa}>
+              <td>{f.etapa}</td>
+              <td>{f.motor ?? "—"}</td>
+              <td>{f.modelo ?? "—"}{f.extra ? ` (${f.extra})` : ""}</td>
+              <td><EstadoCarga cargado={f.cargado} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function Asistente() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState("");
+  const [modelosVoz, setModelosVoz] = useState(null);
+  const [errorVoz, setErrorVoz] = useState("");
 
   useEffect(() => {
     api.modeloAsistente().then(setDatos).catch((e) => setError(e.message || "No se pudo leer el modelo del asistente."));
+    api.modelosVoz().then(setModelosVoz).catch((e) => setErrorVoz(e.message || "No se pudieron leer los modelos de voz."));
   }, []);
 
   const modelo = datos?.modelo;
@@ -113,14 +154,25 @@ export default function Asistente() {
           ))}
         </div>
         <p>
-          El navegador convierte la voz en texto. Un clasificador entrenado con frases de ejemplo (TF-IDF) decide qué intención
-          tiene la pregunta y se extraen el producto y el periodo mencionados. Con eso se consulta el inventario y se arma la
-          respuesta, que el navegador lee en voz alta. Si la confianza es baja, el asistente responde que no entendió.
+          Todo corre en este equipo, sin servicios en la nube. El navegador solo graba el micrófono y envía el audio al
+          servidor: un detector de voz (VAD) descarta los silencios y un modelo de reconocimiento de voz lo convierte en
+          texto. Un clasificador entrenado con frases de ejemplo (TF-IDF) decide qué intención tiene la pregunta y se
+          extraen el producto y el periodo mencionados. Con eso se consulta el inventario y se arma la respuesta, que un
+          modelo de síntesis convierte en voz. Si la confianza es baja, el asistente responde que no entendió.
         </p>
         <p className="subtitulo">
-          Pulsa el botón del micrófono, abajo a la derecha, para probarlo.
-          {!reconocimientoDisponible() && " Este navegador no reconoce la voz: usa Chrome o Edge, o escribe la pregunta."}
+          Pulsa el botón del micrófono, abajo a la derecha, para probarlo: cada respuesta muestra el modelo y el tiempo de
+          cada etapa.
+          {!grabacionDisponible() && " Este navegador o esta dirección no permite grabar audio (necesita localhost o HTTPS): escribe la pregunta."}
         </p>
+        <p className="subtitulo">
+          Para medir el reconocimiento con tu propia voz, <Link to="/grabaciones">graba las frases de prueba</Link>.
+        </p>
+      </section>
+
+      <section className="panel">
+        <h2>Modelos de voz en uso</h2>
+        <ModelosVoz modelos={modelosVoz} error={errorVoz} />
       </section>
 
       {error && <div className="alerta error"><IconoAlerta /><span>{error}</span></div>}

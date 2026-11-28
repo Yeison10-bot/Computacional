@@ -89,3 +89,9 @@ export const IconoAltavozApagado = (p) => (
 export const IconoEnviar = (p) => (
   <Icono {...p}><path d="m3 11 18-8-8 18-2-8z" /></Icono>
 );
+export const IconoGrabar = (p) => (
+  <Icono {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" fill="currentColor" /></Icono>
+);
+export const IconoBasura = (p) => (
+  <Icono {...p}><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /><path d="M10 11v6M14 11v6" /></Icono>
+);

@@ -6,7 +6,7 @@ import { ProveedorAvisos } from "./componentes/Avisos.jsx";
 import { ProveedorCamara } from "./componentes/CamaraNavegador.jsx";
 import { ProveedorSesion, useSesion } from "./componentes/Sesion.jsx";
 import {
-  IconoCamara, IconoCarpeta, IconoCatalogo, IconoEntrenar, IconoEtiqueta, IconoExportar, IconoGrafica, IconoHistorial, IconoMicrofono, IconoPanel, IconoVision,
+  IconoCamara, IconoCarpeta, IconoCatalogo, IconoEntrenar, IconoEtiqueta, IconoExportar, IconoGrabar, IconoGrafica, IconoHistorial, IconoMicrofono, IconoPanel, IconoVision,
 } from "./componentes/Iconos.jsx";
 import PaginaAsistente from "./paginas/Asistente.jsx";
 import Catalogo from "./paginas/Catalogo.jsx";
@@ -14,6 +14,7 @@ import Entrenar from "./paginas/Entrenar.jsx";
 import Estadisticas from "./paginas/Estadisticas.jsx";
 import Etiquetar from "./paginas/Etiquetar.jsx";
 import Exportar from "./paginas/Exportar.jsx";
+import Grabaciones from "./paginas/Grabaciones.jsx";
 import Historial from "./paginas/Historial.jsx";
 import Panel from "./paginas/Panel.jsx";
 import SesionDetalle from "./paginas/SesionDetalle.jsx";
@@ -75,6 +76,7 @@ function Aplicacion() {
           <div className="grupo">Dataset</div>
           <NavLink to="/sesiones"><IconoCarpeta /> Sesiones de captura</NavLink>
           <NavLink to="/etiquetar"><IconoEtiqueta /> Etiquetar</NavLink>
+          <NavLink to="/grabaciones"><IconoGrabar /> Grabar frases</NavLink>
           <NavLink to="/exportar"><IconoExportar /> Exportar dataset</NavLink>
           <NavLink to="/entrenar"><IconoEntrenar /> Entrenar modelo</NavLink>
           <div className="pie">
@@ -109,6 +111,7 @@ function Aplicacion() {
             <Route path="/sesiones/:id" element={<SesionDetalle />} />
             <Route path="/etiquetar" element={<Etiquetar />} />
             <Route path="/etiquetar/:id" element={<Etiquetar />} />
+            <Route path="/grabaciones" element={<Grabaciones />} />
             <Route path="/exportar" element={<Exportar />} />
             <Route path="/entrenar" element={<Entrenar />} />
             <Route path="/estadisticas" element={<Estadisticas />} />

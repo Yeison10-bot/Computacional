@@ -5,6 +5,7 @@
 .env.*
 !.env.produccion.example
 datos
+modelos_voz
 weights
 runs
 frontend/node_modules

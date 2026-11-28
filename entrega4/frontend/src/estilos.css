@@ -370,6 +370,13 @@ th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; colo
 .asistente-transcripcion { display: flex; flex-direction: column; min-width: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
 .asistente-formulario input { flex: 1; min-width: 0; }
 
+.asistente-pasos { display: grid; gap: 3px; font-size: 0.78rem; border-left: 2px solid var(--borde); padding-left: 8px; }
+.asistente-paso { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; }
+.asistente-paso-nombre { color: var(--texto-tenue); min-width: 78px; }
+.asistente-paso-valor { color: var(--texto-suave); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.nivel { height: 6px; margin: 4px 0; background: var(--panel-2); border: 1px solid var(--borde); border-radius: 999px; overflow: hidden; }
+.nivel > div { height: 100%; background: var(--ok); border-radius: 999px; transition: width 0.08s linear; }
+
 /* Los avisos flotantes suben para no quedar tapados por el botón del asistente. */
 .avisos { bottom: 88px; }
 
@@ -385,4 +392,22 @@ th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; colo
   .asistente-boton { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
   .asistente-panel { right: 8px; left: 8px; width: auto; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px); height: min(620px, calc(100dvh - 140px)); }
   .avisos { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px); }
+}
+
+/* Página de grabación de frases */
+.grabacion-actual { display: grid; gap: 12px; }
+.frase-grande { font-size: 1.45rem; line-height: 1.35; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.grabacion-controles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.grabacion-controles button.grabando { background: var(--peligro); border-color: var(--peligro); color: #fff; animation: latido 1.6s infinite; }
+.lista-frases { display: grid; max-height: 520px; overflow-y: auto; }
+.frase { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border-bottom: 1px solid var(--borde); border-left: 3px solid transparent; cursor: pointer; }
+.frase:hover { background: var(--panel-2); }
+.frase.actual { border-left-color: var(--acento); background: var(--acento-suave); }
+.frase .texto { overflow-wrap: anywhere; }
+.frase .acciones { display: flex; gap: 6px; align-items: center; }
+.frase small { color: var(--texto-tenue); }
+@media (max-width: 860px) {
+  .frase-grande { font-size: 1.2rem; }
+  .grabacion-controles button { flex: 1 1 140px; }
+  .frase { grid-template-columns: 1fr; }
 }

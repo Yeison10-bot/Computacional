@@ -101,6 +101,15 @@ $codigo = $LASTEXITCODE
 Remove-Item $temporal -ErrorAction SilentlyContinue
 if ($codigo -ne 0) { Fallo "Falló la instalación de las dependencias de Python." }
 
+# Modelos de voz locales (Whisper y Piper, ~0,6 GB): se bajan una sola vez a modelos_voz\ y después la
+# aplicación funciona sin conexión. Si falla no se detiene la instalación: se descargarán al primer uso.
+Write-Host "  Descargando los modelos de voz (una sola vez)..."
+& $py -m backend.app.voz.descargar_modelos
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "  AVISO: no se pudieron descargar los modelos de voz. Se intentará de nuevo al usar la voz, o ejecute:" -ForegroundColor Yellow
+    Write-Host "         .venv\Scripts\python.exe -m backend.app.voz.descargar_modelos" -ForegroundColor Yellow
+}
+
 # 4. Base de datos.
 Write-Host "4/5 Base de datos..."
 & $py "$raiz\database\crear_bd.py"

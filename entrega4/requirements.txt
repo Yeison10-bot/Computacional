@@ -20,6 +20,10 @@ requests             # el módulo de visión envía eventos a la API
 # Lenguaje natural (asistente de voz)
 scikit-learn         # clasificador de intenciones: TF-IDF + regresión logística
 
+# Voz local (reconocimiento y síntesis sin servicios en la nube)
+faster-whisper       # reconocimiento de voz (Whisper en CTranslate2); incluye PyAV y el VAD Silero (onnxruntime)
+piper-tts            # síntesis de voz (Piper, voz en español)
+
 # Gráficas y tablas
 pandas
 matplotlib

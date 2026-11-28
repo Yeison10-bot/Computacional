@@ -15,25 +15,25 @@ la intención se aprende de ejemplos y se evalúa con frases que el modelo no vi
 
 ```mermaid
 flowchart LR
-    VOZ["Voz del usuario"] -->|"Web Speech API<br/>(SpeechRecognition)"| TXT["Texto"]
+    VOZ["Voz del usuario"] -->|"POST /api/voz/transcribir<br/>(VAD + Whisper local)"| TXT["Texto"]
     TXT -->|"POST /api/asistente/preguntar"| NORM["Normalización"]
     NORM --> CLF["Clasificador<br/>de intención"]
     NORM --> ENT["Entidades<br/>producto y periodo"]
     CLF --> CONS["Consulta a<br/>PostgreSQL"]
     ENT --> CONS
     CONS --> RESP["Redacción de la<br/>respuesta"]
-    RESP -->|"JSON"| SINT["Síntesis de voz<br/>(SpeechSynthesis)"]
+    RESP -->|"POST /api/voz/sintetizar<br/>(Piper local)"| SINT["Audio WAV"]
     SINT --> OIDO["Respuesta hablada"]
 ```
 
 | Paso | Dónde ocurre | Qué hace |
 |---|---|---|
-| Voz → texto | Navegador | `SpeechRecognition` (Web Speech API) transcribe lo que se dice |
+| Voz → texto | Backend (`voz/`) | El navegador graba el audio y lo envía; el servidor detecta si hay voz (Silero VAD) y la transcribe con Whisper (faster-whisper), todo en local |
 | Texto → intención | Backend (`lenguaje/clasificador.py`) | Clasifica la pregunta; si la confianza es baja, la intención es `desconocida` |
 | Texto → entidades | Backend (`lenguaje/entidades.py`) | Detecta el producto y el periodo mencionados |
 | Consulta | Backend (`lenguaje/consultas.py`) | Lee de la base solo lo que la intención necesita (solo lectura) |
 | Respuesta | Backend (`lenguaje/respuestas.py`) | Redacta un texto listo para ser hablado |
-| Texto → voz | Navegador | `SpeechSynthesis` lee la respuesta en voz alta |
+| Texto → voz | Backend (`voz/`) | Piper convierte la respuesta en un audio WAV que el navegador reproduce |
 
 El texto se normaliza antes de clasificar y de buscar entidades (`lenguaje/texto.py`):
 minúsculas, sin tildes ni signos de puntuación, `ñ` como `n`, separador de miles
@@ -205,7 +205,7 @@ Ejemplo: "Hoy se vendieron 2 unidades, por 6.000 pesos."
 
 ## 9. API
 
-Ambas rutas exigen sesión, igual que el resto de `/api/*` (middleware de `auth.py`).
+Las rutas exigen sesión, igual que el resto de `/api/*` (middleware de `auth.py`).
 
 `POST /api/asistente/preguntar` con `{"texto": "..."}` (1 a 300 caracteres) responde:
 
@@ -229,16 +229,115 @@ Ambas rutas exigen sesión, igual que el resto de `/api/*` (middleware de `auth.
 (nombre, cantidad de frases, umbral, fecha de entrenamiento) y las métricas guardadas
 (comparación de modelos y resultados de prueba con la matriz de confusión).
 
-## 10. Tecnología de voz en el navegador
+Rutas de voz (sección 10), también con sesión:
 
-La conversión de voz a texto y de texto a voz la hace el navegador con la **Web Speech API**;
-el backend solo recibe texto.
+| Ruta | Función |
+|---|---|
+| `POST /api/voz/transcribir` | Audio (`audio`, y `modelo` opcional) → `{texto, hay_voz, modelo, duracion_audio_s, duracion_voz_s, tiempo_s}`. 400 si no se puede decodificar; 413 si dura más de 30 s o pesa más de 10 MB |
+| `POST /api/voz/sintetizar` | `{"texto": "..."}` (1 a 500 caracteres) → audio WAV; cabeceras `X-Modelo` y `X-Tiempo-S` |
+| `GET /api/voz/modelos` | Motores activos y si ya están cargados en memoria |
+| `GET /api/voz/grabaciones/frases` | Frases a grabar de un `hablante` y su estado |
+| `POST /api/voz/grabaciones` | Guarda (o reemplaza) la grabación de una frase |
+| `GET /api/voz/grabaciones/audio/{hablante}/{frase_id}` | Reproduce una grabación |
+| `DELETE /api/voz/grabaciones/{hablante}/{frase_id}` | Elimina una grabación |
+
+El `hablante` debe cumplir `^[a-z0-9_-]{1,30}$` y la `frase_id` debe existir (si no, 422 o 404).
+
+## 10. Voz local (reconocimiento y síntesis)
+
+Hasta la versión anterior la voz usaba la Web Speech API del navegador, que en Chrome y Edge
+envía el audio a un servicio en la nube. Ahora **todo se ejecuta en el equipo donde corre el
+backend**, sin servicios externos; solo la descarga inicial de los modelos requiere internet.
+
+### 10.1 Pipeline
+
+```mermaid
+flowchart LR
+    MIC["Micrófono<br/>(webm/opus)"] --> DEC["Decodificación<br/>16 kHz mono (PyAV)"]
+    DEC --> VAD["VAD<br/>Silero"]
+    VAD -->|"sin voz"| NADA["hay_voz = false<br/>(no se transcribe)"]
+    VAD -->|"con voz, recortada"| ASR["Whisper<br/>(faster-whisper)"]
+    ASR --> TXT["Texto"]
+```
+
+1. **Decodificación** (`voz/audio.py`): acepta webm/opus (lo que produce `MediaRecorder`), ogg y
+   wav, y lo convierte a 16 kHz, mono, `float32`. Rechaza audios de más de 30 s o archivos de
+   más de 10 MB.
+2. **VAD** (`voz/vad.py`): Silero VAD calcula los tramos con voz. Se recorta el silencio del
+   inicio y del final (con 0,25 s de margen) y, si no hay voz, se responde `hay_voz: false`
+   **sin llamar a Whisper**: Whisper inventa texto ("Gracias por ver el video") cuando recibe
+   silencio o ruido.
+3. **Reconocimiento** (`voz/stt.py`): faster-whisper en español, con un *prompt* inicial que
+   contiene el vocabulario de la cafetería (botellas, latas, vasos, existencias...) para sesgar
+   la transcripción hacia esas palabras; se puede desactivar con `VOZ_STT_PROMPT=false`.
+4. **Síntesis** (`voz/tts.py`): Piper genera el WAV de la respuesta.
+
+### 10.2 Modelos
+
+| Etapa | Modelo | Tamaño | Notas |
+|---|---|---|---|
+| VAD | Silero VAD v6 (ONNX) | ~2 MB | Viene dentro del paquete `faster-whisper`; no se descarga |
+| Reconocimiento | Whisper `small` (faster-whisper, CTranslate2) | ~460 MB | Predeterminado. También `tiny`, `base`, `medium`, `large-v3`, `turbo` |
+| Síntesis | Piper `es_MX-claude-high` | ~63 MB | Español de México, calidad alta |
+
+Cada etapa es un **registro de motores** (`MOTORES_STT`, `MOTORES_TTS`): agregar otro motor
+(Vosk, wav2vec2, Parakeet...) consiste en una clase nueva con `@registrar_stt("nombre")`, sin
+tocar la API; el motor activo se elige en el `.env`.
+
+### 10.3 Dónde quedan los archivos y cómo descargarlos
+
+Los modelos se guardan en `modelos_voz/` (en la raíz del proyecto, fuera de git):
+`modelos_voz/whisper/<tamaño>/` y `modelos_voz/piper/<voz>.onnx`. Para dejar todo listo y
+trabajar sin conexión:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.app.voz.descargar_modelos
+# o elegir otros: ... descargar_modelos --whisper small base --voz es_MX-claude-high
+```
+
+`instalar.ps1` ejecuta este paso. Lo que ya está descargado no se vuelve a bajar. Si falta un
+modelo y `VOZ_DESCARGA_AUTOMATICA=true` (valor por defecto), se descarga la primera vez que se
+usa; con `false` la API responde 503 y pide ejecutar el comando anterior. Los modelos se cargan
+en memoria al primer uso (la primera petición tarda más) y se reutilizan después.
+
+### 10.4 Configuración (`.env`)
+
+| Clave | Valor por defecto | Significado |
+|---|---|---|
+| `VOZ_STT_MODELO` | `small` | Tamaño de Whisper |
+| `VOZ_STT_DISPOSITIVO` | `auto` | `auto` usa la GPU NVIDIA si hay y si no la CPU; también `cpu` o `cuda` |
+| `VOZ_STT_PROMPT` | `true` | Prompt inicial con vocabulario del dominio |
+| `VOZ_TTS_VOZ` | `es_MX-claude-high` | Voz de Piper |
+| `VOZ_STT_MOTOR`, `VOZ_TTS_MOTOR` | `faster-whisper`, `piper` | Motor activo de cada etapa |
+| `VOZ_MODELOS_DIR` | `modelos_voz` | Carpeta de modelos |
+| `VOZ_DESCARGA_AUTOMATICA` | `true` | Descargar al primer uso lo que falte |
+| `VOZ_AUDIO_MAX_S`, `VOZ_SUBIDA_MAX_MB` | `30`, `10` | Límites de duración y de tamaño del audio |
+| `VOZ_GRABACIONES_DIR` | `datos/voz` | Carpeta de las grabaciones de evaluación |
+
+Todas son opcionales: sin ellas se usan los valores por defecto.
+
+### 10.5 CPU frente a GPU
+
+En CPU, faster-whisper usa cuantización `int8`; con GPU NVIDIA usa `float16` (necesita las
+librerías CUDA/cuBLAS instaladas). Con `VOZ_STT_DISPOSITIVO=auto`, si la GPU se anuncia pero
+falla al cargar, el servicio vuelve a la CPU y sigue funcionando. Medición de humo con modelos
+reales **en CPU** (Whisper `small` int8, frases de 1,4 a 2,8 s de voz, una sola prueba, sin
+repeticiones): transcripción ≈ 1,2 s por frase una vez cargado el modelo (≈ 2,4 s la primera
+vez, que incluye la carga), VAD ≈ 0,01 s y síntesis de Piper ≈ 0,1 s por frase. No se midió en GPU.
+Con una CPU más lenta conviene `VOZ_STT_MODELO=base`, que es más rápido y algo menos exacto.
+
+### 10.6 Grabaciones para evaluar la transcripción
+
+Para medir el error de palabras (WER) de cada modelo con voces reales, la API guarda
+grabaciones de las frases de `frases_prueba.csv` y `frases_entrenamiento.csv`:
+`datos/voz/<hablante>/<frase_id>.wav` (16 kHz, mono) y `datos/voz/metadatos.csv`. Los ids
+(`p001`..., `e001`...) son la posición de la fila en cada CSV. No usan la base de datos y
+`datos/voz/` está en `.gitignore`.
 
 | Requisito | Detalle |
 |---|---|
-| Navegador | Chrome o Edge. Firefox no ofrece reconocimiento de voz |
-| Internet | Chrome y Edge envían el audio a un servicio en la nube para transcribirlo |
-| Contexto seguro | Solo funciona en `localhost` o con HTTPS; en una dirección `http://` de la red local el micrófono no se habilita |
+| Navegador | Cualquiera que permita grabar con `MediaRecorder` |
+| Contexto seguro | El micrófono solo se habilita en `localhost` o con HTTPS |
 | Permisos | El navegador pide permiso para usar el micrófono |
 | Alternativa | Escribir la pregunta en la caja de texto equivale a hablarla |
 
@@ -252,6 +351,12 @@ Desde la raíz del proyecto:
 
 # Pruebas automáticas (requiere pip install pytest)
 .\.venv\Scripts\python.exe -m pytest backend\tests -q
+
+# Descargar los modelos de voz (Whisper y Piper) para trabajar sin conexión
+.\.venv\Scripts\python.exe -m backend.app.voz.descargar_modelos
+
+# Prueba de humo con los modelos reales (se omite si no están descargados); -s muestra los tiempos
+.\.venv\Scripts\python.exe -m pytest backend\tests\test_voz_real.py -s
 ```
 
 Archivos generados: `backend/app/lenguaje/modelo/intenciones.joblib` (unos 190 KB),
@@ -271,4 +376,9 @@ joblib 1.6.0, narwhals 2.29.0 y threadpoolctl 3.8.0.
 - El asistente solo **consulta**: no registra ventas, no repone ni cambia precios.
 - El conjunto de prueba es pequeño (100 frases) y lo redactó el mismo equipo que el
   entrenamiento, por lo que la exactitud real con otras personas puede ser menor.
-- La calidad de la transcripción depende del navegador, del micrófono y del ruido ambiente.
+- La calidad de la transcripción depende del modelo de Whisper elegido, del micrófono y del ruido
+  ambiente; en CPU, los modelos grandes (`medium`, `large-v3`) son demasiado lentos para conversar.
+- Whisper puede equivocar nombres propios o palabras poco frecuentes; el prompt con vocabulario
+  ayuda pero no lo garantiza.
+- Las transcripciones de un mismo modelo se atienden de una en una: si dos personas piden a la vez,
+  la segunda espera.
