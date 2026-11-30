@@ -9,10 +9,14 @@ import time
 from contextlib import contextmanager
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, StringConstraints
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
-from ..voz import audio, config, errores, grabaciones, servicios, vad
+from ..db import obtener_bd
+from ..lenguaje import consultas
+from ..voz import audio, config, errores, grabaciones, servicios, stt, vad
 
 router = APIRouter(prefix="/api/voz", tags=["Voz"])
 
@@ -48,15 +52,29 @@ def _decodificar_subida(subida: UploadFile):
 
 # ---- reconocimiento de voz ----
 
+def _prompt_del_catalogo(bd: Session) -> str | None:
+    """Prompt de Whisper con los nombres de los productos activos; None (prompt fijo del motor) si no se puede leer."""
+    try:
+        productos = consultas.productos_activos(bd)
+    except SQLAlchemyError:
+        return None
+    return stt.prompt_vocabulario([p["nombre"] for p in productos]) if productos else None
+
+
 @router.post("/transcribir")
-def transcribir(audio_subido: Annotated[UploadFile, File(alias="audio")], modelo: Annotated[str | None, Form()] = None):
-    """Audio (webm/ogg/wav) -> texto. Si el VAD no encuentra voz, no se llama al reconocedor."""
+def transcribir(audio_subido: Annotated[UploadFile, File(alias="audio")], modelo: Annotated[str | None, Form()] = None,
+                bd: Session = Depends(obtener_bd)):
+    """Audio (webm/ogg/wav) -> texto. Si el VAD no encuentra voz, no se llama al reconocedor.
+
+    El reconocedor recibe como vocabulario los nombres de los productos activos (así acierta marcas como Crakeña
+    o Ducales aunque el usuario renombre un producto); si la base no responde, usa su vocabulario fijo.
+    """
     inicio = time.perf_counter()
     with _traducir_errores():
         muestras = _decodificar_subida(audio_subido)
         motor = servicios.stt(modelo or None)
         resultado = vad.analizar(muestras, servicios.vad())
-        texto = motor.transcribir(resultado.audio) if resultado.hay_voz else ""
+        texto = motor.transcribir(resultado.audio, prompt=_prompt_del_catalogo(bd)) if resultado.hay_voz else ""
     return {
         "texto": texto,
         "hay_voz": resultado.hay_voz,

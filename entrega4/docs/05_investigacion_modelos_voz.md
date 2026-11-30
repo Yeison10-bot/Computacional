@@ -409,7 +409,7 @@ El clasificador de intenciones TF-IDF ya está entrenado.
 
 **Corpus de prueba.** Grabaciones propias de los integrantes (idealmente con acentos
 colombianos distintos) de unas 100 a 200 frases del dominio: consultas de inventario
-("¿cuántas botellas quedan?"), ventas y reposición. Cada frase con su transcripción de
+("¿cuántas galletas cuca quedan?", "¿cuánto cuesta la leche entera?"), ventas y reposición. Cada frase con su transcripción de
 referencia y su intención esperada. Se grabará a 16 kHz mono.
 
 **Métricas y procedimiento**

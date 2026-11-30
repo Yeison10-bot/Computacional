@@ -24,6 +24,8 @@ def stt(modelo=None):
             if motor == "faster-whisper":
                 opciones = dict(dispositivo=config.stt_dispositivo(), usar_prompt=config.stt_usar_prompt(),
                                 descarga_automatica=config.descarga_automatica())
+            else:
+                opciones = dict(descarga_automatica=config.descarga_automatica())
             _motores_stt[(motor, modelo)] = modulo_stt.crear_stt(motor, modelo, **opciones)
         return _motores_stt[(motor, modelo)]
 

@@ -8,13 +8,16 @@ from difflib import get_close_matches
 
 from .texto import normalizar
 
-# Palabras con las que la gente nombra cada categoría YOLO (sin tildes, en minúsculas).
+# Palabras con las que la gente nombra cada categoría YOLO (sin tildes, en minúsculas, en singular).
+# "galleta" y sus diminutivos están en las tres categorías de galletas: una palabra que comparten varios
+# productos activos no identifica a ninguno por sí sola, hace falta la marca ("galletas cuca").
+GALLETA = ["galleta", "galletita", "galletica"]
 SINONIMOS = {
-    "botella": ["agua", "jugo", "botella"],
-    "lata": ["lata", "gaseosa", "coca", "cola", "refresco", "soda"],
-    "vaso": ["cafe", "tinto", "vaso", "capuchino"],
-    "paquete": ["paquete", "snack", "papa", "papas", "galleta", "galletas", "pasabocas"],
-    "fruta": ["fruta", "manzana", "banano", "naranja", "platano"],
+    "avena_original": ["avena", "avenita"],
+    "galleta_crakena": ["crakena", "craquena", "crakenita", "cracker", "craker", *GALLETA],
+    "galleta_ducales": ["ducales", "ducal", "ducalita", *GALLETA],
+    "leche_entera": ["leche", "lechita", "lechecita"],
+    "galleta_cuca": ["cuca", "cuquita", *GALLETA],
 }
 
 # Palabras de los nombres del catálogo que no identifican a un producto.
@@ -30,7 +33,7 @@ NO_APROXIMAR = {"plata", "platas"}
 
 
 def _formas(palabra: str) -> list[str]:
-    """La palabra y su posible singular ("latas" -> "lata", "cafes" -> "cafe")."""
+    """La palabra y su posible singular ("cucas" -> "cuca", "ducales" -> "ducal")."""
     formas = [palabra]
     if palabra.endswith("es") and len(palabra) > 4:
         formas.append(palabra[:-2])
@@ -39,36 +42,43 @@ def _formas(palabra: str) -> list[str]:
     return formas
 
 
-def _vocabulario(productos: list[dict]) -> dict[str, dict]:
-    """Palabra -> producto. Primero las palabras del nombre (el usuario puede editarlo), luego los sinónimos."""
-    vocabulario: dict[str, dict] = {}
+def _vocabulario(productos: list[dict]) -> dict[str, dict[int, dict]]:
+    """Forma de una palabra -> los productos que nombra (id -> producto).
+
+    Se usan las palabras del nombre (el usuario puede editarlo) y los sinónimos de la categoría. Si una forma
+    nombra a 2 o más productos activos (p. ej. "galleta"), no identifica a ninguno por sí sola.
+    """
+    vocabulario: dict[str, dict[int, dict]] = {}
     for p in productos:
-        for palabra in normalizar(p["nombre"]).split():
-            if len(palabra) >= 4 and palabra not in RELLENO:
-                vocabulario.setdefault(palabra, p)
-    for p in productos:
-        for palabra in SINONIMOS.get(p["categoria"], []):
-            vocabulario.setdefault(palabra, p)
+        palabras = [w for w in normalizar(p["nombre"]).split() if len(w) >= 4 and w not in RELLENO]
+        palabras += SINONIMOS.get(p["categoria"], [])
+        for palabra in palabras:
+            for forma in _formas(palabra):
+                vocabulario.setdefault(forma, {})[p["id"]] = p
     return vocabulario
 
 
-def _buscar(palabra: str, vocabulario: dict[str, dict]) -> dict | None:
-    formas = _formas(palabra)
-    for forma in formas:
-        if forma in vocabulario:
-            return vocabulario[forma]
-    if len(palabra) >= LARGO_MINIMO_APROXIMADO and palabra not in NO_APROXIMAR:
-        for forma in formas:
-            cercana = get_close_matches(forma, vocabulario, n=1, cutoff=CORTE_PARECIDO)
+def _buscar(palabra: str, vocabulario: dict[str, dict[int, dict]]) -> dict | None:
+    """El producto que nombra la palabra, o None si no nombra ninguno o nombra a varios."""
+    nombrados: dict[int, dict] = {}
+    for forma in _formas(palabra):
+        nombrados.update(vocabulario.get(forma, {}))
+    if not nombrados and len(palabra) >= LARGO_MINIMO_APROXIMADO and palabra not in NO_APROXIMAR:
+        # Misma inicial: los errores de la voz casi nunca cambian la primera letra, y así "venta" no pasa por "avena".
+        candidatas = [k for k in vocabulario if k[0] == palabra[0]]
+        for forma in _formas(palabra):
+            cercana = get_close_matches(forma, candidatas, n=1, cutoff=CORTE_PARECIDO)
             if cercana:
-                return vocabulario[cercana[0]]
-    return None
+                nombrados = vocabulario[cercana[0]]
+                break
+    return next(iter(nombrados.values())) if len(nombrados) == 1 else None
 
 
 def extraer_producto(texto: str, productos: list[dict]) -> dict | None:
     """Producto al que se refiere la pregunta, o None si no hay ninguno o hay más de uno distinto.
 
-    `productos` son dicts con `id`, `nombre` y `categoria` (solo los activos).
+    `productos` son dicts con `id`, `nombre` y `categoria` (solo los activos). Una palabra compartida por varios
+    productos ("galletas") no cuenta; con la marca sí: "galletas cuca" -> Cuca.
     """
     vocabulario = _vocabulario(productos)
     encontrados = {}

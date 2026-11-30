@@ -227,7 +227,7 @@ export default function Asistente() {
               <div className="asistente-ayuda">
                 <p>Pregunta por voz o escribiendo. Por ejemplo:</p>
                 <ul>
-                  <li>«¿Cuántas gaseosas quedan?»</li>
+                  <li>«¿Cuántas galletas cuca quedan?»</li>
                   <li>«¿Cuánto se vendió hoy?»</li>
                   <li>«¿Qué producto está por agotarse?»</li>
                 </ul>

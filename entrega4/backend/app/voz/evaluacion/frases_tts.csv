@@ -1,0 +1,30 @@
+texto,referencia
+De Avena original hay 8 unidades en la vitrina.,De Avena original hay ocho unidades en la vitrina.
+De Galleta Crakeña hay 2 unidades en la vitrina.,De Galleta Crakeña hay dos unidades en la vitrina.
+De Galletas Ducales hay 14 unidades en la vitrina.,De Galletas Ducales hay catorce unidades en la vitrina.
+De Leche entera no quedan unidades: está agotado.,De Leche entera no quedan unidades: está agotado.
+De Galleta Cuca hay 1 unidad en la vitrina.,De Galleta Cuca hay una unidad en la vitrina.
+"Hay 25 unidades en total. Avena original, 8 unidades; Galleta Crakeña, 2 unidades; Galletas Ducales, 14 unidades; Leche entera, 0 unidades; Galleta Cuca, 1 unidad.","Hay veinticinco unidades en total. Avena original, ocho unidades; Galleta Crakeña, dos unidades; Galletas Ducales, catorce unidades; Leche entera, cero unidades; Galleta Cuca, una unidad."
+Avena original cuesta 5.000 pesos.,Avena original cuesta cinco mil pesos.
+Galleta Crakeña cuesta 2.000 pesos.,Galleta Crakeña cuesta dos mil pesos.
+Galletas Ducales cuesta 3.000 pesos.,Galletas Ducales cuesta tres mil pesos.
+Leche entera cuesta 2.500 pesos.,Leche entera cuesta dos mil quinientos pesos.
+Galleta Cuca cuesta 1.500 pesos.,Galleta Cuca cuesta mil quinientos pesos.
+"Los precios son: Avena original, 5.000 pesos; Galleta Crakeña, 2.000 pesos; Galletas Ducales, 3.000 pesos; Leche entera, 2.500 pesos; Galleta Cuca, 1.500 pesos.","Los precios son: Avena original, cinco mil pesos; Galleta Crakeña, dos mil pesos; Galletas Ducales, tres mil pesos; Leche entera, dos mil quinientos pesos; Galleta Cuca, mil quinientos pesos."
+Galleta Crakeña tiene 2 unidades y el mínimo es 3 unidades: conviene reponer.,Galleta Crakeña tiene dos unidades y el mínimo es tres unidades: conviene reponer.
+"Avena original tiene 8 unidades, por encima del mínimo de 3 unidades: las existencias son suficientes.","Avena original tiene ocho unidades, por encima del mínimo de tres unidades: las existencias son suficientes."
+"Hay 3 productos con stock bajo: Galleta Crakeña, con 2 unidades; Leche entera, con 0 unidades; Galleta Cuca, con 1 unidad.","Hay tres productos con stock bajo: Galleta Crakeña, con dos unidades; Leche entera, con cero unidades; Galleta Cuca, con una unidad."
+"Hoy se vendieron 4 unidades de Leche entera, por 10.000 pesos.","Hoy se vendieron cuatro unidades de Leche entera, por diez mil pesos."
+"Ayer se vendieron 6 unidades de Avena original, por 30.000 pesos.","Ayer se vendieron seis unidades de Avena original, por treinta mil pesos."
+"En los últimos 7 días se vendieron 33 unidades, por 89.500 pesos.","En los últimos siete días se vendieron treinta y tres unidades, por ochenta y nueve mil quinientos pesos."
+"En los últimos 30 días se vendieron 9 unidades de Galletas Ducales, por 27.000 pesos.","En los últimos treinta días se vendieron nueve unidades de Galletas Ducales, por veintisiete mil pesos."
+"En total se han vendido 11 unidades de Galleta Cuca, por 16.500 pesos.","En total se han vendido once unidades de Galleta Cuca, por dieciséis mil quinientos pesos."
+"Hoy se vendieron 33 unidades, por 89.500 pesos.","Hoy se vendieron treinta y tres unidades, por ochenta y nueve mil quinientos pesos."
+"El producto más vendido hoy es Galleta Cuca, con 11 unidades.","El producto más vendido hoy es Galleta Cuca, con once unidades."
+"El producto más vendido en los últimos 7 días es Galleta Cuca, con 11 unidades.","El producto más vendido en los últimos siete días es Galleta Cuca, con once unidades."
+"El producto más vendido en los últimos 30 días es Galleta Cuca, con 11 unidades.","El producto más vendido en los últimos treinta días es Galleta Cuca, con once unidades."
+"El último movimiento fue una venta de 2 unidades de Galleta Cuca, hace 1 minuto.","El último movimiento fue una venta de dos unidades de Galleta Cuca, hace un minuto."
+"El último movimiento fue una reposición de 12 unidades de Leche entera, hace 3 horas.","El último movimiento fue una reposición de doce unidades de Leche entera, hace tres horas."
+"El último movimiento fue un ajuste de 1 unidad de Avena original, hace 2 días.","El último movimiento fue un ajuste de una unidad de Avena original, hace dos días."
+"Hola. Soy el asistente de la vitrina. Puedes preguntarme por las existencias, las ventas, el producto más vendido, el stock bajo o los precios.","Hola. Soy el asistente de la vitrina. Puedes preguntarme por las existencias, las ventas, el producto más vendido, el stock bajo o los precios."
+"Con gusto. Si necesitas algo más, solo pregunta.","Con gusto. Si necesitas algo más, solo pregunta."

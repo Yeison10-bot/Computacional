@@ -1,68 +1,68 @@
 intencion,frase
-existencias,cuántas latas hay
-existencias,cuantas gaseosas quedan
-existencias,cuántas botellas tengo en la vitrina
-existencias,cuántos cafés quedan
-existencias,cuantos paquetes hay disponibles
-existencias,cuántas frutas hay en la vitrina
+existencias,cuántas avenas hay
+existencias,cuantas leches quedan
+existencias,cuántas galletas tengo en la vitrina
+existencias,cuántas cucas quedan
+existencias,cuantas galletas ducales hay disponibles
+existencias,cuántas crakeñas hay en la vitrina
 existencias,dime cuántas unidades hay
 existencias,qué existencias tengo
 existencias,cuánto inventario hay
 existencias,cuantos productos hay en la vitrina
-existencias,cuántas unidades quedan de agua
-existencias,hay gaseosa
-existencias,tenemos café
-existencias,aún queda jugo
-existencias,cuántos snacks me quedan
-existencias,cuantas manzanas hay
+existencias,cuántas unidades quedan de avena
+existencias,hay leche
+existencias,tenemos galletas cuca
+existencias,aún queda avena original
+existencias,cuántas galletas me quedan
+existencias,cuantas ducales hay
 existencias,dame el inventario
 existencias,cuál es el inventario actual
-existencias,cuántos vasos de café hay
-existencias,cuánto queda de gaseosa
-existencias,me quedan papas
-existencias,cuantas coca colas tenemos
-existencias,cuantos tintos hay disponibles
+existencias,cuántos paquetes de galletas hay
+existencias,cuánta leche queda
+existencias,me quedan galletas crakeña
+existencias,cuantas leches enteras tenemos
+existencias,cuántas lechitas hay disponibles
 existencias,dime las existencias de la vitrina
 existencias,qué hay en la vitrina
-existencias,cuantas unidades de fruta quedan
+existencias,cuantas unidades de galleta cuca quedan
 existencias,cuántas galletas tenemos
-existencias,cuantas aguas hay
-existencias,cuantos bananos quedan
-existencias,queda algo de jugo
-existencias,cuantas latas tengo ahora
-existencias,cuanto stock hay de paquetes
+existencias,cuantas avenitas hay
+existencias,cuantas galletas ducales quedan
+existencias,queda algo de leche
+existencias,cuantas avenas tengo ahora
+existencias,cuanto stock hay de galletas
 ventas,cuánto vendimos hoy
 ventas,cuántas ventas hubo hoy
-ventas,cuantas latas se vendieron hoy
+ventas,cuantas leches se vendieron hoy
 ventas,cuánto se vendió ayer
 ventas,cuánto vendí esta semana
-ventas,cuántas botellas se han vendido
+ventas,cuántas galletas se han vendido
 ventas,cuánto he vendido en total
 ventas,cuánto dinero entró hoy
 ventas,cuanto se facturó hoy
 ventas,dime las ventas del día
-ventas,cuántos cafés se vendieron ayer
+ventas,cuántas cucas se vendieron ayer
 ventas,cuánto vendimos este mes
 ventas,cuántos ingresos llevamos hoy
 ventas,cuales son las ventas de la semana
-ventas,cuánto se ha vendido de gaseosa
+ventas,cuánto se ha vendido de avena
 ventas,cuántas unidades se vendieron hoy
 ventas,cuanto llevamos vendido
 ventas,cuánta plata hemos hecho hoy
-ventas,cuántos paquetes se vendieron esta semana
+ventas,cuántas galletas ducales se vendieron esta semana
 ventas,dame el total de ventas
-ventas,cuántas frutas se han vendido en el mes
+ventas,cuántas crakeñas se han vendido en el mes
 ventas,que tal van las ventas hoy
-ventas,cuanto se vendio de agua ayer
+ventas,cuanto se vendio de leche ayer
 ventas,cuánto vendimos en los últimos siete días
 ventas,cuantas ventas llevamos
 ventas,cuánto he ganado hoy
-ventas,cuantos tintos vendimos hoy
+ventas,cuantas avenitas vendimos hoy
 ventas,total vendido esta semana
 ventas,cuántos retiros hubo hoy
 ventas,cuantas unidades salieron ayer
 ventas,cuanto ingreso hubo este mes
-ventas,cuánto se vendió en total de snacks
+ventas,cuánto se vendió en total de galletas
 ventas,cuantas ventas tuvimos ayer
 mas_vendido,cuál es el producto más vendido
 mas_vendido,cual es el producto que más se vende
@@ -128,37 +128,37 @@ stock_bajo,tengo algo en nivel crítico
 stock_bajo,qué estamos quedando sin
 stock_bajo,cuales se estan acabando
 stock_bajo,hay algún producto sin existencias
-precio,cuánto cuesta la gaseosa
-precio,cual es el precio del café
-precio,a cuánto está el agua
-precio,cuánto vale la fruta
+precio,cuánto cuesta la leche
+precio,cual es el precio de la avena
+precio,a cuánto está la galleta cuca
+precio,cuánto vale la galleta crakeña
 precio,dime los precios
 precio,cuánto cuesta cada producto
-precio,qué precio tiene el snack
-precio,cuánto sale una lata
-precio,a cómo está el jugo
-precio,precio de las papas
-precio,cuanto vale un tinto
-precio,cuál es el precio de la botella
+precio,qué precio tiene la leche entera
+precio,cuánto sale una cuca
+precio,a cómo está la avenita
+precio,precio de las ducales
+precio,cuanto vale un paquete de ducales
+precio,cuál es el precio de la lechita
 precio,dime cuánto cuestan las galletas
-precio,cuánto cobramos por el café
-precio,qué precio tiene la manzana
-precio,cuánto cuesta una coca cola
-precio,a cuanto vendemos el paquete
-precio,cuanto vale el vaso de café
+precio,cuánto cobramos por la avena original
+precio,qué precio tiene la crakeña
+precio,cuánto cuesta una leche
+precio,a cuanto vendemos las galletas
+precio,cuanto vale la galleta ducal
 precio,dame la lista de precios
-precio,cuál es el valor de la lata
-precio,cuanto cuesta el agua
-precio,en cuánto está el banano
+precio,cuál es el valor de la cuca
+precio,cuanto cuesta la avena
+precio,en cuánto está la leche entera
 precio,cuánto vale cada cosa
-precio,qué valor tiene la gaseosa
-precio,cuanto cobro por una fruta
-precio,a como esta el cafe
-precio,cuanto cuestan los paquetes
-precio,precio de la gaseosa
-precio,cuál es el costo del jugo
-precio,cuánto cuesta un snack
-precio,cuanto valen las botellas
+precio,qué valor tiene la galleta ducales
+precio,cuanto cobro por una cuca
+precio,a como esta la leche
+precio,cuanto cuestan las galletas ducales
+precio,precio de la leche
+precio,cuál es el costo de las crakeñas
+precio,cuánto cuesta una galleta
+precio,cuanto valen las avenas
 ultimo_movimiento,cuál fue el último movimiento
 ultimo_movimiento,qué fue lo último que pasó
 ultimo_movimiento,cuál fue la última venta
@@ -184,12 +184,12 @@ ultimo_movimiento,cuál fue el último producto que repusieron
 ultimo_movimiento,qué fue lo último que se registró
 ultimo_movimiento,hubo algun movimiento hace un rato
 ultimo_movimiento,qué fue lo ultimo que sacaron de la vitrina
-ultimo_movimiento,cuál fue la última lata que se vendió
+ultimo_movimiento,cuál fue la última leche que se vendió
 ultimo_movimiento,dime lo ultimo que paso
 ultimo_movimiento,cuál fue la última actividad
 ultimo_movimiento,cuándo se vendió algo por última vez
 ultimo_movimiento,que paso hace un momento
-ultimo_movimiento,cuál fue el último café que se vendió
+ultimo_movimiento,cuál fue la última galleta que se vendió
 saludo,hola
 saludo,buenos días
 saludo,buenas tardes
@@ -298,7 +298,7 @@ desconocida,cuántos empleados tengo
 desconocida,a qué hora abre la cafetería
 desconocida,qué día es hoy
 desconocida,abre la puerta
-desconocida,cómo preparo un tinto
+desconocida,cómo preparo un pastel
 desconocida,cuál es tu color favorito
 desconocida,cómo te llamas
 desconocida,cuéntame una historia

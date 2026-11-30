@@ -16,8 +16,8 @@ PERIODO_FRASE = {
     "mes": "en los últimos 30 días", "total": "en total",
 }
 
-EJEMPLOS_DE_PREGUNTAS = ("cuántas latas hay, cuánto se vendió hoy, cuál es el producto más vendido, "
-                         "qué productos tienen stock bajo o cuánto cuesta el café")
+EJEMPLOS_DE_PREGUNTAS = ("cuántas leches hay, cuánto se vendió hoy, cuál es el producto más vendido, "
+                         "qué productos tienen stock bajo o cuánto cuesta la avena")
 
 
 # ---------------------------------------------------------------- Formato hablado
@@ -33,7 +33,7 @@ def unidades(cantidad) -> str:
 
 
 def nombre_hablado(nombre: str) -> str:
-    """El nombre del catálogo sin símbolos: "Agua / jugo (frío)" -> "Agua o jugo, frío"."""
+    """El nombre del catálogo sin símbolos: "Galletas / avena (sin sal)" -> "Galletas o avena, sin sal"."""
     texto = nombre.replace("/", " o ").replace("(", ", ").replace(")", " ")
     texto = re.sub(r"\s+", " ", texto).strip()
     return re.sub(r"\s+,", ",", texto).strip(", ")
@@ -164,9 +164,9 @@ def _ultimo_movimiento(entidades, datos) -> str:
 FIJAS = {
     "saludo": ("Hola. Soy el asistente de la vitrina. Puedes preguntarme por las existencias, las ventas, "
                "el producto más vendido, el stock bajo o los precios."),
-    "ayuda": ("Puedo informarte sobre la vitrina. Pregúntame por las existencias, por ejemplo cuántas latas hay; "
+    "ayuda": ("Puedo informarte sobre la vitrina. Pregúntame por las existencias, por ejemplo cuántas leches hay; "
               "por las ventas, como cuánto se vendió hoy; por el producto más vendido; por el stock bajo, "
-              "es decir qué hay que reponer; por los precios, como cuánto cuesta el café; "
+              "es decir qué hay que reponer; por los precios, como cuánto cuesta la avena; "
               "o por el último movimiento."),
     "agradecimiento": "Con gusto. Si necesitas algo más, solo pregunta.",
     "desconocida": f"No logré entender la pregunta. Puedes preguntarme, por ejemplo: {EJEMPLOS_DE_PREGUNTAS}.",

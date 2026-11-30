@@ -2,36 +2,36 @@
   "modelo": {
     "nombre": "Regresión logística",
     "frases_entrenamiento": 319,
-    "entrenado_en": "2026-11-28T01:43:08",
+    "entrenado_en": "2026-11-28T09:40:35",
     "umbral_confianza": 0.45,
     "pliegues_cv": 5
   },
   "comparacion": [
     {
       "modelo": "Naive Bayes multinomial",
-      "exactitud_cv": 0.8715,
-      "f1_macro_cv": 0.8654,
-      "desviacion_f1_cv": 0.0619,
-      "log_loss_cv": 0.5633
+      "exactitud_cv": 0.8778,
+      "f1_macro_cv": 0.8729,
+      "desviacion_f1_cv": 0.0645,
+      "log_loss_cv": 0.5198
     },
     {
       "modelo": "Regresión logística",
-      "exactitud_cv": 0.8654,
-      "f1_macro_cv": 0.8636,
-      "desviacion_f1_cv": 0.0698,
-      "log_loss_cv": 0.4431
+      "exactitud_cv": 0.8622,
+      "f1_macro_cv": 0.8605,
+      "desviacion_f1_cv": 0.0772,
+      "log_loss_cv": 0.4131
     },
     {
       "modelo": "SVM lineal (calibrado)",
-      "exactitud_cv": 0.856,
-      "f1_macro_cv": 0.8552,
-      "desviacion_f1_cv": 0.0698,
-      "log_loss_cv": 0.5558
+      "exactitud_cv": 0.8591,
+      "f1_macro_cv": 0.8587,
+      "desviacion_f1_cv": 0.0735,
+      "log_loss_cv": 0.529
     }
   ],
   "prueba": {
-    "exactitud": 0.92,
-    "f1_macro": 0.9222,
+    "exactitud": 0.91,
+    "f1_macro": 0.9129,
     "frases": 100,
     "por_clase": [
       {
@@ -43,9 +43,9 @@
       },
       {
         "intencion": "ventas",
-        "precision": 0.7692,
+        "precision": 0.8333,
         "recall": 1.0,
-        "f1": 0.8696,
+        "f1": 0.9091,
         "soporte": 10
       },
       {
@@ -72,8 +72,8 @@
       {
         "intencion": "ultimo_movimiento",
         "precision": 1.0,
-        "recall": 0.9,
-        "f1": 0.9474,
+        "recall": 0.8,
+        "f1": 0.8889,
         "soporte": 10
       },
       {
@@ -99,9 +99,9 @@
       },
       {
         "intencion": "desconocida",
-        "precision": 0.8182,
+        "precision": 0.6923,
         "recall": 0.9,
-        "f1": 0.8571,
+        "f1": 0.7826,
         "soporte": 10
       }
     ],
@@ -169,7 +169,7 @@
         ],
         [
           0,
-          1,
+          0,
           0,
           0,
           9,
@@ -177,7 +177,7 @@
           0,
           0,
           0,
-          0
+          1
         ],
         [
           0,
@@ -185,11 +185,11 @@
           0,
           0,
           0,
-          9,
+          8,
           0,
           0,
           0,
-          0
+          1
         ],
         [
           0,
@@ -246,47 +246,47 @@
     {
       "umbral": 0.25,
       "exactitud": 0.8683,
-      "f1_macro": 0.8678
+      "f1_macro": 0.8686
     },
     {
       "umbral": 0.3,
       "exactitud": 0.8621,
-      "f1_macro": 0.8635
+      "f1_macro": 0.8639
     },
     {
       "umbral": 0.35,
       "exactitud": 0.8652,
-      "f1_macro": 0.8691
+      "f1_macro": 0.8688
     },
     {
       "umbral": 0.4,
-      "exactitud": 0.8746,
-      "f1_macro": 0.8801
+      "exactitud": 0.8652,
+      "f1_macro": 0.8711
     },
     {
       "umbral": 0.45,
-      "exactitud": 0.8777,
-      "f1_macro": 0.8851
+      "exactitud": 0.8715,
+      "f1_macro": 0.8801
     },
     {
       "umbral": 0.5,
-      "exactitud": 0.8621,
-      "f1_macro": 0.8751
+      "exactitud": 0.8683,
+      "f1_macro": 0.8799
     },
     {
       "umbral": 0.55,
-      "exactitud": 0.8433,
-      "f1_macro": 0.8627
+      "exactitud": 0.8558,
+      "f1_macro": 0.8725
     },
     {
       "umbral": 0.6,
-      "exactitud": 0.8213,
-      "f1_macro": 0.8469
+      "exactitud": 0.8401,
+      "f1_macro": 0.8605
     },
     {
       "umbral": 0.7,
-      "exactitud": 0.7555,
-      "f1_macro": 0.7962
+      "exactitud": 0.7743,
+      "f1_macro": 0.8123
     }
   ]
 }

@@ -1,12 +1,25 @@
 """Endpoints /api/voz con motores falsos (sin modelos ni descargas) y carpeta de grabaciones temporal."""
 
+import os
+import tempfile
+from decimal import Decimal
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
-from backend.app.routers import voz as router_voz
-from backend.app.voz import audio, errores, servicios
-from backend.tests.audio_prueba import codificar, tono
+# La URL debe fijarse antes de importar la aplicación: db.py crea el motor al importarse (nunca PostgreSQL).
+os.environ.setdefault("DB_URL", f"sqlite:///{tempfile.mkdtemp()}/prueba_voz.db")
+
+from backend.app.db import Base, obtener_bd  # noqa: E402
+from backend.app.models import Inventario, Producto  # noqa: E402
+from backend.app.routers import voz as router_voz  # noqa: E402
+from backend.app.voz import audio, errores, servicios  # noqa: E402
+from backend.tests.audio_prueba import codificar, tono  # noqa: E402
 
 
 class STTFalso:
@@ -14,10 +27,12 @@ class STTFalso:
 
     def __init__(self):
         self.recibido = None
+        self.prompt = "sin llamar"
 
-    def transcribir(self, muestras):
+    def transcribir(self, muestras, prompt=None):
         self.recibido = muestras
-        return "cuántas botellas hay"
+        self.prompt = prompt
+        return "cuántas galletas hay"
 
 
 class TTSFalso:
@@ -38,6 +53,31 @@ class VADFalso:
         return self.segmentos
 
 
+CATALOGO = [(0, "avena_original", "Avena original", True), (1, "galleta_crakena", "Galleta Crakeña", True),
+            (2, "galleta_ducales", "Galletas Ducales", True), (3, "leche_entera", "Leche entera", True),
+            (4, "galleta_cuca", "Galleta Cuca", False)]
+
+
+class BDRota:
+    """Sesión cuya consulta falla, como una base caída."""
+
+    def scalars(self, *_args, **_kwargs):
+        raise OperationalError("select", {}, Exception("sin conexión"))
+
+
+def sesiones_de_catalogo(catalogo=CATALOGO):
+    """Fábrica de sesiones sobre una SQLite en memoria con el catálogo dado (nunca PostgreSQL)."""
+    motor = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+    Base.metadata.create_all(motor, tables=[Producto.__table__, Inventario.__table__])
+    fabrica = sessionmaker(bind=motor, expire_on_commit=False)
+    with fabrica() as bd:
+        for i, (clase, categoria, nombre, activo) in enumerate(catalogo, start=1):
+            bd.add(Producto(id=i, clase_id=clase, categoria_yolo=categoria, nombre=nombre, precio=Decimal(1000),
+                            activo=activo))
+        bd.commit()
+    return fabrica
+
+
 @pytest.fixture
 def ctx(tmp_path, monkeypatch):
     monkeypatch.setenv("VOZ_GRABACIONES_DIR", str(tmp_path / "voz"))
@@ -56,6 +96,16 @@ def ctx(tmp_path, monkeypatch):
     monkeypatch.setattr(servicios, "vad", lambda: estado["vad"])
     app = FastAPI()
     app.include_router(router_voz.router)
+    estado["sesiones"] = sesiones_de_catalogo()
+
+    def bd():
+        if estado.get("bd") is not None:
+            yield estado["bd"]
+            return
+        with estado["sesiones"]() as sesion:
+            yield sesion
+
+    app.dependency_overrides[obtener_bd] = bd
     estado["cliente"] = TestClient(app)
     return estado
 
@@ -72,12 +122,34 @@ def test_transcribir_webm(ctx):
     assert r.status_code == 200
     j = r.json()
     assert set(j) == {"texto", "hay_voz", "modelo", "duracion_audio_s", "duracion_voz_s", "tiempo_s"}
-    assert j["texto"] == "cuántas botellas hay" and j["hay_voz"] is True
+    assert j["texto"] == "cuántas galletas hay" and j["hay_voz"] is True
     assert j["modelo"] == "falso/tiny"
     assert j["duracion_audio_s"] == pytest.approx(2.0, abs=0.1)
     assert j["duracion_voz_s"] == pytest.approx(1.0, abs=0.01)
     assert j["tiempo_s"] >= 0
     assert 0 < len(ctx["stt"].recibido) < 2.0 * 16000  # llegó recortado por el VAD
+
+
+def test_transcribir_arma_el_prompt_con_los_productos_activos(ctx):
+    r = ctx["cliente"].post("/api/voz/transcribir", files=archivo(audio.a_wav(tono(1.0))))
+    assert r.status_code == 200
+    prompt = ctx["stt"].prompt
+    for nombre in ("Avena original", "Galleta Crakeña", "Galletas Ducales", "Leche entera"):
+        assert nombre in prompt
+    assert "Galleta Cuca" not in prompt  # el producto inactivo no sesga al reconocedor
+
+
+def test_transcribir_sin_base_usa_el_prompt_del_motor(ctx):
+    ctx["bd"] = BDRota()
+    r = ctx["cliente"].post("/api/voz/transcribir", files=archivo(audio.a_wav(tono(1.0))))
+    assert r.status_code == 200 and r.json()["texto"] == "cuántas galletas hay"
+    assert ctx["stt"].prompt is None
+
+
+def test_transcribir_sin_productos_usa_el_prompt_del_motor(ctx):
+    ctx["sesiones"] = sesiones_de_catalogo([])
+    ctx["cliente"].post("/api/voz/transcribir", files=archivo(audio.a_wav(tono(1.0))))
+    assert ctx["stt"].prompt is None
 
 
 def test_transcribir_sin_voz_no_llama_al_asr(ctx):
@@ -123,11 +195,11 @@ def test_transcribir_sin_archivo(ctx):
 # ---- sintetizar ----
 
 def test_sintetizar(ctx):
-    r = ctx["cliente"].post("/api/voz/sintetizar", json={"texto": "  Hay 5 botellas.  "})
+    r = ctx["cliente"].post("/api/voz/sintetizar", json={"texto": "  Hay 5 galletas.  "})
     assert r.status_code == 200
     assert r.headers["content-type"] == "audio/wav" and r.content[:4] == b"RIFF"
     assert r.headers["x-modelo"] == "falso/voz-x" and float(r.headers["x-tiempo-s"]) >= 0
-    assert ctx["tts"].texto == "Hay 5 botellas."
+    assert ctx["tts"].texto == "Hay 5 galletas."
 
 
 @pytest.mark.parametrize("texto", ["", "   ", "a" * 501])

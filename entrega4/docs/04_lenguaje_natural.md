@@ -3,7 +3,7 @@
 ## 1. Objetivo
 
 Permitir consultar el inventario en español, hablando o escribiendo, y recibir la
-respuesta por voz. Ejemplos: "¿cuántas latas hay?", "¿cuánto vendimos hoy?",
+respuesta por voz. Ejemplos: "¿cuántas leches hay?", "¿cuánto vendimos hoy?",
 "¿qué productos hay que reponer?".
 
 El componente de inteligencia artificial de este corte es un **clasificador de intenciones
@@ -47,11 +47,11 @@ Las claves son fijas porque la interfaz las usa.
 
 | Clave | Qué responde | Ejemplos |
 |---|---|---|
-| `existencias` | Unidades en vitrina de un producto o de todos | "¿Cuántas latas hay?", "¿Qué existencias tengo?" |
-| `ventas` | Unidades e ingresos vendidos en un periodo | "¿Cuánto vendimos hoy?", "¿Cuántas botellas se vendieron esta semana?" |
+| `existencias` | Unidades en vitrina de un producto o de todos | "¿Cuántas avenas hay?", "¿Cuántas galletas cuca quedan?" |
+| `ventas` | Unidades e ingresos vendidos en un periodo | "¿Cuánto vendimos hoy?", "¿Cuántas leches se vendieron esta semana?" |
 | `mas_vendido` | Producto con más unidades vendidas en un periodo | "¿Cuál es el producto más vendido?", "¿Qué se vendió más ayer?" |
 | `stock_bajo` | Productos con existencias en o por debajo del stock mínimo | "¿Qué productos tienen stock bajo?", "¿Qué hay que reponer?" |
-| `precio` | Precio de un producto o lista de precios | "¿Cuánto cuesta el café?", "Dime los precios." |
+| `precio` | Precio de un producto o lista de precios | "¿Cuánto cuesta la leche?", "Dime los precios." |
 | `ultimo_movimiento` | Último retiro, reposición o ajuste registrado | "¿Cuál fue el último movimiento?", "¿Qué acaba de pasar?" |
 | `saludo` | Saludo y presentación del asistente | "Hola", "Buenos días" |
 | `ayuda` | Qué puede hacer el asistente | "¿Qué puedes hacer?", "Necesito ayuda" |
@@ -65,17 +65,24 @@ stock mínimo del producto.
 
 **Producto.** Se identifica por sinónimos de cada categoría del detector y por las
 palabras del nombre que tenga el producto en el catálogo (que el usuario puede editar).
-Tolera errores de escritura y de reconocimiento con `difflib` (por ejemplo "gasosa",
-"cafee", "botelas"). Si la pregunta nombra dos productos distintos, no se elige ninguno
-y la respuesta cubre todos.
+Tolera errores de escritura y de reconocimiento con `difflib`, siempre que la palabra empiece
+con la misma letra (por ejemplo "craqueña" por "crakeña", "lecha" por "leche"). Si la pregunta nombra dos
+productos distintos, no se elige ninguno y la respuesta cubre todos.
 
-| Categoría | Sinónimos |
-|---|---|
-| `botella` | agua, jugo, botella |
-| `lata` | lata, gaseosa, coca, cola, refresco, soda |
-| `vaso` | café, tinto, vaso, capuchino |
-| `paquete` | paquete, snack, papas, galletas, pasabocas |
-| `fruta` | fruta, manzana, banano, naranja, plátano |
+Una palabra que nombra a **dos o más productos activos** no identifica a ninguno por sí sola:
+"galleta" está en Crakeña, Ducales y Cuca, así que "¿cuántas galletas hay?" se contesta con todos
+los productos y "¿cuántas galletas cuca hay?" con Cuca. Si solo quedara una galleta activa, "galletas" sí la
+identificaría.
+
+| Categoría | Producto | Sinónimos |
+|---|---|---|
+| `avena_original` | Avena original | avena, avenita |
+| `galleta_crakena` | Galleta Crakeña | crakeña, craqueña, crakenita, cracker, craker, galleta, galletita, galletica |
+| `galleta_ducales` | Galletas Ducales | ducales, ducal, ducalita, galleta, galletita, galletica |
+| `leche_entera` | Leche entera | leche, lechita, lechecita |
+| `galleta_cuca` | Galleta Cuca | cuca, cuquita, galleta, galletita, galletica |
+
+Los plurales ("cucas", "leches") se reconocen sin listarlos.
 
 **Periodo.** `hoy` (1 día), `ayer` (1 día), `semana` (7 días), `mes` (30 días) y `total`
 (sin límite de fecha). En `ventas` y `mas_vendido`, si no se menciona ninguno, se usa
@@ -114,9 +121,9 @@ estratificada de 5 pliegues sobre las frases de entrenamiento:
 
 | Modelo | Exactitud (CV) | F1 macro (CV) | Desviación del F1 | Log loss (CV) |
 |---|---|---|---|---|
-| Naive Bayes multinomial | 0,8715 | 0,8654 | 0,0619 | 0,563 |
-| **Regresión logística** | 0,8654 | 0,8636 | 0,0698 | **0,443** |
-| SVM lineal (calibrado) | 0,8560 | 0,8552 | 0,0698 | 0,556 |
+| Naive Bayes multinomial | 0,8778 | 0,8729 | 0,0645 | 0,520 |
+| **Regresión logística** | 0,8622 | 0,8605 | 0,0772 | **0,413** |
+| SVM lineal (calibrado) | 0,8591 | 0,8587 | 0,0735 | 0,529 |
 
 Las diferencias de F1 entre los tres son menores que la desviación entre pliegues, es
 decir, hay un empate técnico. La regla de elección (`entrenar.py`) es: entre los modelos
@@ -130,34 +137,36 @@ necesita calibración adicional para producir probabilidades.
 
 Con el umbral de 0,45 (elegido con validación cruzada, sección 7), sobre 100 frases nunca vistas:
 
-- **Exactitud: 0,92**
-- **F1 macro: 0,9222**
+- **Exactitud: 0,91**
+- **F1 macro: 0,9129**
 
 | Intención | Precisión | Recall | F1 | Soporte |
 |---|---|---|---|---|
 | existencias | 1,00 | 0,90 | 0,95 | 10 |
-| ventas | 0,77 | 1,00 | 0,87 | 10 |
+| ventas | 0,83 | 1,00 | 0,91 | 10 |
 | mas_vendido | 1,00 | 0,90 | 0,95 | 10 |
 | stock_bajo | 1,00 | 0,90 | 0,95 | 10 |
 | precio | 1,00 | 0,90 | 0,95 | 10 |
-| ultimo_movimiento | 1,00 | 0,90 | 0,95 | 10 |
+| ultimo_movimiento | 1,00 | 0,80 | 0,89 | 10 |
 | saludo | 1,00 | 0,80 | 0,89 | 10 |
 | ayuda | 0,77 | 1,00 | 0,87 | 10 |
 | agradecimiento | 1,00 | 1,00 | 1,00 | 10 |
-| desconocida | 0,82 | 0,90 | 0,86 | 10 |
+| desconocida | 0,69 | 0,90 | 0,78 | 10 |
 
 Matriz de confusión (filas: intención real; columnas: intención predicha). Imagen:
 `docs/evidencias/matriz_confusion_intenciones.png`.
 
 ![Matriz de confusión](evidencias/matriz_confusion_intenciones.png)
 
-Los errores son pocos y de tipo semántico: tres frases sobre precio, último movimiento y
-producto más vendido se clasificaron como `ventas` (comparten vocabulario como "vende" o
-"ventas"), dos saludos coloquiales ("qué onda", "cómo amaneció") se clasificaron como `ayuda`, una frase fuera
-de tema ("me puedes decir la hora exacta") también como `ayuda` y dos frases válidas quedaron como
-`desconocida` por su baja confianza. Con 10 frases por clase,
-una frase equivale a 10 puntos porcentuales de recall en su clase: las cifras son indicativas, no
-definitivas.
+Los errores son pocos y de tipo semántico: dos frases sobre el producto más vendido y el último
+movimiento ("quién lidera en ventas hoy", "hace cuánto se vendió algo") se clasificaron como `ventas`
+(comparten vocabulario como "vende" o "ventas"), dos saludos coloquiales ("qué onda", "cómo amaneció") y
+una frase fuera de tema ("me puedes decir la hora exacta") como `ayuda`, y cuatro frases válidas quedaron
+como `desconocida` por su baja confianza. Una de ellas, "dime el número de cucas disponibles", cae por
+una palabra de marca ("cucas") que el modelo casi no vio en el entrenamiento: las marcas del catálogo
+son el punto débil del clasificador, y por eso las frases de entrenamiento y de prueba las incluyen.
+Con 10 frases por clase, una frase equivale a 10 puntos porcentuales de recall en su clase: las cifras
+son indicativas, no definitivas.
 
 ## 7. Umbral de confianza
 
@@ -180,13 +189,13 @@ Barrido en validación cruzada (319 frases de entrenamiento):
 
 | Umbral | 0,25 | 0,30 | 0,35 | 0,40 | **0,45** | 0,50 | 0,55 | 0,60 | 0,70 |
 |---|---|---|---|---|---|---|---|---|---|
-| Exactitud | 0,868 | 0,862 | 0,865 | 0,875 | **0,878** | 0,862 | 0,843 | 0,821 | 0,756 |
-| F1 macro | 0,868 | 0,864 | 0,869 | 0,880 | **0,885** | 0,875 | 0,863 | 0,847 | 0,796 |
+| Exactitud | 0,868 | 0,862 | 0,865 | 0,865 | **0,872** | 0,868 | 0,856 | 0,840 | 0,774 |
+| F1 macro | 0,869 | 0,864 | 0,869 | 0,871 | **0,880** | 0,880 | 0,873 | 0,861 | 0,812 |
 
 El máximo de F1 macro está en **0,45**, que coincide con el valor usado antes de separar la
 selección. Con umbrales bajos el modelo responde casi siempre, aunque sea con poca seguridad;
 con umbrales altos descarta preguntas válidas como `desconocida`, y el rendimiento cae por
-encima de 0,50. Como el umbral no se ajustó con las frases de prueba, la exactitud de 0,92 de
+encima de 0,50 (0,45 y 0,50 casi empatan; se elige el menor). Como el umbral no se ajustó con las frases de prueba, la exactitud de 0,91 de
 la sección 6.2 no está sesgada por esa elección (sigue siendo una estimación con solo 100 frases).
 Si el modelo se entrena en memoria (sin el archivo guardado ni el barrido), se usa 0,45 como valor de respaldo.
 
@@ -196,8 +205,8 @@ Las respuestas se construyen con funciones puras (`respuestas.py`) que reciben d
 y no tocan la base, por lo que se prueban sin base de datos. Reglas para que suenen bien:
 
 - Precios con la palabra "pesos": "3.500 pesos", no "$3.500"; "1 unidad", "3 unidades".
-- Sin símbolos: el nombre del catálogo se adapta ("Agua / jugo embotellado" se dice "Agua o
-  jugo embotellado").
+- Sin símbolos: el nombre del catálogo se adapta ("Galleta / avena (sin sal)" se dice "Galleta o
+  avena, sin sal").
 - Sin producto, `existencias` y `precio` listan todos los productos activos.
 - Tiempos relativos: "hace 5 minutos", "hace 2 horas".
 
@@ -211,17 +220,17 @@ Las rutas exigen sesión, igual que el resto de `/api/*` (middleware de `auth.py
 
 ```json
 {
-  "texto": "cuántas latas hay",
+  "texto": "cuántas crakeñas hay",
   "intencion": "existencias",
   "confianza": 0.9838,
   "alternativas": [{"intencion": "existencias", "confianza": 0.9838},
                    {"intencion": "ventas", "confianza": 0.008},
                    {"intencion": "stock_bajo", "confianza": 0.002}],
   "entidades": {
-    "producto": {"id": 2, "nombre": "Gaseosa en lata", "categoria": "lata"},
+    "producto": {"id": 2, "nombre": "Galleta Crakeña", "categoria": "galleta_crakena"},
     "periodo": null
   },
-  "respuesta": "De Gaseosa en lata hay 1 unidad en la vitrina."
+  "respuesta": "De Galleta Crakeña hay 1 unidad en la vitrina."
 }
 ```
 
@@ -268,8 +277,10 @@ flowchart LR
    **sin llamar a Whisper**: Whisper inventa texto ("Gracias por ver el video") cuando recibe
    silencio o ruido.
 3. **Reconocimiento** (`voz/stt.py`): faster-whisper en español, con un *prompt* inicial que
-   contiene el vocabulario de la cafetería (botellas, latas, vasos, existencias...) para sesgar
-   la transcripción hacia esas palabras; se puede desactivar con `VOZ_STT_PROMPT=false`.
+   contiene el vocabulario de la cafetería (los nombres de los productos activos del catálogo,
+   como Crakeña, Ducales o Cuca, y palabras como existencias o ventas) para sesgar
+   la transcripción hacia esas palabras; `POST /api/voz/transcribir` lo arma con la base y, si no
+   puede leerla, usa un texto fijo con el catálogo inicial; se puede desactivar con `VOZ_STT_PROMPT=false`.
 4. **Síntesis** (`voz/tts.py`): Piper genera el WAV de la respuesta.
 
 ### 10.2 Modelos
@@ -370,7 +381,7 @@ joblib 1.6.0, narwhals 2.29.0 y threadpoolctl 3.8.0.
 
 - El vocabulario es el de unas 320 frases: expresiones muy distintas o jerga local pueden
   clasificarse mal o caer en `desconocida`.
-- Solo se entiende **una pregunta por frase** y un producto a la vez; "agua y gaseosa" se trata
+- Solo se entiende **una pregunta por frase** y un producto a la vez; "avena y leche" se trata
   como pregunta sobre todos los productos.
 - Los periodos son los cinco fijos; no se interpretan fechas ni rangos como "del 3 al 10".
 - El asistente solo **consulta**: no registra ventas, no repone ni cambia precios.

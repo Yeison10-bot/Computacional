@@ -1,24 +1,24 @@
 intencion,frase
-existencias,cuántas latitas me quedan
-existencias,me puedes decir cuantas botellas de agua hay
-existencias,tengo suficientes snacks en la vitrina
-existencias,cuantos paquetes de papas hay en este momento
-existencias,dime el numero de cafes disponibles
-existencias,cuantas unidades de gaseosa tengo
+existencias,cuántas cuquitas me quedan
+existencias,me puedes decir cuantas bolsas de leche hay
+existencias,tengo suficientes galletas en la vitrina
+existencias,cuantos paquetes de avena hay en este momento
+existencias,dime el numero de cucas disponibles
+existencias,cuantas unidades de leche entera tengo
 existencias,que tanto inventario tenemos
-existencias,cuantas frutas me quedan
-existencias,cuántos jugos hay
-existencias,hay manzanas todavía
+existencias,cuantas galletas crakeña me quedan
+existencias,cuántas ducales nos quedan
+existencias,hay avenitas todavía
 ventas,cuántos productos vendimos el día de hoy
 ventas,cuanto dinero hicimos ayer
-ventas,me dices las ventas de gaseosa de la semana
+ventas,me dices las ventas de leche de la semana
 ventas,cuántas unidades se han vendido en los últimos 30 dias
 ventas,a cuánto asciende lo vendido hoy
-ventas,cuantos cafes se han vendido este mes
+ventas,cuantas cucas se han vendido este mes
 ventas,cual fue el total de ventas de ayer
-ventas,cuantas botellas salieron hoy
+ventas,cuantas galletas ducales salieron hoy
 ventas,cuánto llevamos de ingresos esta semana
-ventas,como van las ventas de snacks
+ventas,como van las ventas de galletas
 mas_vendido,cual es el producto de mayor venta
 mas_vendido,que producto se vendio mas esta semana
 mas_vendido,dime el articulo mas vendido
@@ -39,16 +39,16 @@ stock_bajo,necesito saber que productos reponer hoy
 stock_bajo,tenemos productos con stock critico
 stock_bajo,que productos faltan
 stock_bajo,qué se esta acabando en la vitrina
-precio,cuanto cuesta el jugo
-precio,dime el valor de la gaseosa
-precio,a cuánto vendemos el café
+precio,cuanto cuesta la avena original
+precio,dime el valor de la leche
+precio,a cuánto vendemos la galleta cuca
 precio,cuál es el precio de las galletas
-precio,cuánto me cuesta una manzana
-precio,qué precio tienen los snacks
-precio,a como esta la lata
-precio,cuanto vale cada botella
+precio,cuánto me cuesta una crakeña
+precio,qué precio tienen las galletas ducales
+precio,a como esta la cuca
+precio,cuanto vale cada bolsa de leche
 precio,dime la lista de precios de los productos
-precio,en cuanto se vende el tinto
+precio,en cuanto se vende la lechita
 ultimo_movimiento,cuál fue el último producto que se retiró
 ultimo_movimiento,dime qué paso por última vez en la vitrina
 ultimo_movimiento,cual fue la ultima cosa que se vendio

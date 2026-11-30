@@ -189,7 +189,7 @@ export default function Catalogo() {
         )}
         <p className="subtitulo" style={{ marginTop: 10 }}>
           La clase es el nombre interno que aprende el modelo: minúsculas, números y guion bajo. Puedes tener hasta {MAXIMO} productos;
-          con objetos muy parecidos entre sí (dos botellas casi iguales) el modelo necesitará más fotos para distinguirlos.
+          con objetos muy parecidos entre sí (dos galletas casi iguales) el modelo necesitará más fotos para distinguirlos.
         </p>
       </div>
 

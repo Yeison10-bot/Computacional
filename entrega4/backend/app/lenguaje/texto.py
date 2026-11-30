@@ -7,7 +7,7 @@ normalizarlo evita que el clasificador y la búsqueda de productos dependan de e
 import re
 import unicodedata
 
-# Solo números mayores que uno: "un" y "una" son artículos casi siempre ("dame una lata").
+# Solo números mayores que uno: "un" y "una" son artículos casi siempre ("dame una leche").
 NUMEROS = {
     "dos": "2", "tres": "3", "cuatro": "4", "cinco": "5", "seis": "6", "siete": "7",
     "ocho": "8", "nueve": "9", "diez": "10", "quince": "15", "veinte": "20", "treinta": "30",

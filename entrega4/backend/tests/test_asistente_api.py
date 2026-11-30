@@ -28,9 +28,9 @@ def cliente():
     Base.metadata.create_all(engine, tables=[Producto.__table__, Inventario.__table__, Movimiento.__table__])
     ahora = datetime.now()
     with SesionBD() as bd:
-        catalogo = [(0, "botella", "Agua / jugo embotellado", 3500, 5, 3), (1, "lata", "Gaseosa en lata", 3000, 1, 3),
-                    (2, "vaso", "Café para llevar", 4000, 0, 2), (3, "paquete", "Snack (papas, galletas)", 2500, 8, 3),
-                    (4, "fruta", "Fruta (manzana, banano, naranja)", 1500, 6, 3)]
+        catalogo = [(0, "avena_original", "Avena original", 3500, 5, 3), (1, "galleta_crakena", "Galleta Crakeña", 3000, 1, 3),
+                    (2, "galleta_ducales", "Galletas Ducales", 4000, 0, 2), (3, "leche_entera", "Leche entera", 2500, 8, 3),
+                    (4, "galleta_cuca", "Galleta Cuca", 1500, 6, 3)]
         for i, (clase, cat, nombre, precio, cantidad, minimo) in enumerate(catalogo, start=1):
             bd.add(Producto(id=i, clase_id=clase, categoria_yolo=cat, nombre=nombre, precio=Decimal(precio)))
             bd.add(Inventario(producto_id=i, cantidad=cantidad, stock_minimo=minimo))
@@ -55,15 +55,23 @@ def preguntar(cliente, texto):
 
 
 def test_contrato_de_la_respuesta(cliente):
-    r = preguntar(cliente, "cuántas latas hay")
+    r = preguntar(cliente, "cuántas crakeñas hay")
     assert set(r) == CLAVES_RESPUESTA
-    assert r["texto"] == "cuántas latas hay"
+    assert r["texto"] == "cuántas crakeñas hay"
     assert r["intencion"] == "existencias"
     assert 0 < r["confianza"] <= 1
     assert len(r["alternativas"]) == 3 and set(r["alternativas"][0]) == {"intencion", "confianza"}
     assert set(r["entidades"]) == {"producto", "periodo"}
-    assert r["entidades"]["producto"] == {"id": 2, "nombre": "Gaseosa en lata", "categoria": "lata"}
-    assert r["respuesta"] == "De Gaseosa en lata hay 1 unidad en la vitrina."
+    assert r["entidades"]["producto"] == {"id": 2, "nombre": "Galleta Crakeña", "categoria": "galleta_crakena"}
+    assert r["respuesta"] == "De Galleta Crakeña hay 1 unidad en la vitrina."
+
+
+def test_galletas_sin_marca_dan_la_respuesta_general(cliente):
+    r = preguntar(cliente, "cuántas galletas hay")
+    assert r["entidades"]["producto"] is None
+    r = preguntar(cliente, "cuántas galletas cuca hay")
+    assert r["entidades"]["producto"]["categoria"] == "galleta_cuca"
+    assert r["respuesta"] == "De Galleta Cuca hay 6 unidades en la vitrina."
 
 
 def test_ventas_de_hoy_usa_los_movimientos(cliente):
@@ -74,40 +82,40 @@ def test_ventas_de_hoy_usa_los_movimientos(cliente):
 
 
 def test_ventas_de_la_semana_por_producto(cliente):
-    r = preguntar(cliente, "cuántas botellas se vendieron esta semana")
+    r = preguntar(cliente, "cuántas avenas se vendieron esta semana")
     assert r["entidades"]["periodo"]["clave"] == "semana"
-    assert "4 unidades de Agua o jugo embotellado" in r["respuesta"]
+    assert "4 unidades de Avena original" in r["respuesta"]
 
 
 def test_mas_vendido_por_defecto_es_hoy(cliente):
     r = preguntar(cliente, "cuál es el producto más vendido")
     assert r["intencion"] == "mas_vendido"
     assert r["entidades"]["periodo"]["clave"] == "hoy"
-    assert "Gaseosa en lata" in r["respuesta"]
+    assert "Galleta Crakeña" in r["respuesta"]
 
 
 def test_mas_vendido_de_ayer(cliente):
     r = preguntar(cliente, "cuál fue el producto más vendido ayer")
     assert r["entidades"]["periodo"]["clave"] == "ayer"
-    assert "Agua o jugo embotellado, con 3 unidades" in r["respuesta"]
+    assert "Avena original, con 3 unidades" in r["respuesta"]
 
 
 def test_stock_bajo(cliente):
     r = preguntar(cliente, "qué productos hay que reponer")
     assert r["intencion"] == "stock_bajo"
-    assert "Gaseosa en lata" in r["respuesta"] and "Café para llevar" in r["respuesta"]
+    assert "Galleta Crakeña" in r["respuesta"] and "Galletas Ducales" in r["respuesta"]
 
 
-def test_precio_del_cafe(cliente):
-    r = preguntar(cliente, "cuánto cuesta el café")
+def test_precio_de_las_ducales(cliente):
+    r = preguntar(cliente, "cuánto cuesta la galleta ducales")
     assert r["intencion"] == "precio"
-    assert r["respuesta"] == "Café para llevar cuesta 4.000 pesos."
+    assert r["respuesta"] == "Galletas Ducales cuesta 4.000 pesos."
 
 
 def test_ultimo_movimiento(cliente):
     r = preguntar(cliente, "cuál fue el último movimiento")
     assert r["intencion"] == "ultimo_movimiento"
-    assert "venta de 2 unidades de Gaseosa en lata, hace 5 minutos" in r["respuesta"]
+    assert "venta de 2 unidades de Galleta Crakeña, hace 5 minutos" in r["respuesta"]
 
 
 def test_saludo_y_pregunta_desconocida(cliente):

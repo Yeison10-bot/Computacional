@@ -9,7 +9,7 @@ PostgreSQL y se refleja en una interfaz web. Los aumentos estables se registran
 como **reposición**.
 
 En el cuarto corte se añade **lenguaje natural**: un asistente de voz al que se le pregunta en español
-("¿cuántas latas hay?", "¿cuánto vendimos hoy?") y responde hablando con los datos reales del inventario.
+("¿cuántas leches hay?", "¿cuánto vendimos hoy?") y responde hablando con los datos reales del inventario.
 Un clasificador de intenciones entrenado con frases propias entiende la pregunta (ver [docs/04_lenguaje_natural.md](docs/04_lenguaje_natural.md)).
 La voz se reconoce y se sintetiza **en el propio equipo con modelos locales** (Whisper y Piper), sin servicios en la nube.
 
@@ -111,4 +111,4 @@ CPU lenta se puede poner `VOZ_STT_MODELO=base` en el `.env`. Detalles, configura
 | Etiquetar | Dibujar las cajas de cada producto, con atajos de teclado |
 | Exportar dataset | Ver el balance de cajas por categoría y generar `datos/dataset` en formato YOLO, dividido por video |
 | Entrenar modelo | Entrenar YOLO11n en la GPU con el dataset exportado: avance por época, curvas, métricas por categoría en validación y prueba, matriz de confusión. Al terminar, el modelo nuevo (`vision/modelos/best.pt`) reemplaza al provisional |
-| Asistente de voz | Preguntar con la voz o escribiendo ("¿cuántas latas hay?", "¿cuál es el producto más vendido?") y escuchar la respuesta. Muestra la intención detectada, la confianza, las entidades reconocidas y las métricas del clasificador. La voz se procesa en el servidor con modelos locales (no necesita internet una vez descargados); el micrófono requiere `localhost` o HTTPS |
+| Asistente de voz | Preguntar con la voz o escribiendo ("¿cuántas galletas cuca hay?", "¿cuál es el producto más vendido?") y escuchar la respuesta. Muestra la intención detectada, la confianza, las entidades reconocidas y las métricas del clasificador. La voz se procesa en el servidor con modelos locales (no necesita internet una vez descargados); el micrófono requiere `localhost` o HTTPS |

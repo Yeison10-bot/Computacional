@@ -1,0 +1,25 @@
+# Dependencias OPCIONALES de la evaluación de modelos de voz (python -m backend.app.voz.evaluacion ...).
+# No forman parte de requirements.txt ni de requirements-lock.txt: la aplicación funciona sin ellas.
+#
+# Instalar, con el entorno virtual del proyecto, DESPUÉS de requirements.txt:
+#   .venv\Scripts\python.exe -m pip install -r requirements-evaluacion.txt
+#
+# Todas tienen rueda para Windows x64 con Python 3.11 (verificado con
+# pip download --only-binary=:all: --python-version 3.11 --platform win_amd64 --no-deps).
+# Excepciones puras de Python sin rueda: docopt y srt (dependencias de num2words y vosk) se instalan desde su
+# código fuente, que es solo Python y no necesita compilador.
+# onnx-asr no fija onnxruntime: se usa el onnxruntime 1.32.0 que ya trae la aplicación (sin cambiarlo).
+
+jiwer==4.0.0          # WER y CER (arrastra rapidfuzz y click)
+num2words==0.5.14     # números a palabras en español para normalizar el texto antes de comparar
+vosk==0.3.45          # motor Vosk (línea base ligera de otra arquitectura)
+onnx-asr==0.12.0      # Parakeet-TDT-0.6B-v3 sobre ONNX Runtime, sin PyTorch ni NeMo
+
+# VAD y TTS (subcomandos vad y tts). Ninguna cambia onnxruntime ni numpy: kokoro-onnx pide numpy>=2.0.2 y
+# onnxruntime>=1.20.1, que ya cumplen los de la aplicación.
+webrtcvad-wheels==2.0.14.post1   # WebRTC VAD clásico (línea base del VAD); rueda cp311 win_amd64 verificada
+kokoro-onnx==0.6.1               # Kokoro-82M sobre ONNX Runtime (TTS opcional); sus modelos se bajan solos a modelos_voz/kokoro/
+espeakng-loader==0.2.4           # trae espeak-ng ya compilado (kokoro-onnx lo usa para pasar texto a fonemas)
+phonemizer==3.6.0                # lo pide kokoro-onnx
+dlinfo==2.0.0                    # lo pide phonemizer
+attrs==26.1.0                    # lo pide phonemizer

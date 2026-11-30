@@ -1,0 +1,388 @@
+{
+  "tipo": "tts",
+  "semilla": 42,
+  "fecha": "2026-11-28T11:00:58",
+  "n_frases": 29,
+  "asr": "whisper:medium:sin_prompt",
+  "maquina": {
+    "procesador": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "nucleos": 24,
+    "so": "Windows-2022Server-10.0.20348-SP0",
+    "python": "3.12.7",
+    "gpu": null,
+    "dispositivo": "auto",
+    "paquetes": {
+      "faster-whisper": "1.2.1",
+      "ctranslate2": "4.9.1",
+      "onnxruntime": "1.32.0",
+      "onnx-asr": "0.12.0",
+      "vosk": "0.3.45",
+      "piper-tts": "1.8.0",
+      "kokoro-onnx": "0.6.1",
+      "jiwer": "4.0.0",
+      "numpy": "2.4.6"
+    }
+  },
+  "voces": {
+    "piper:es_MX-claude-high": {
+      "motor": "piper",
+      "voz": "es_MX-claude-high",
+      "tamano_mb": 60.2029,
+      "frecuencia_hz": 22050,
+      "carga_s": 1.1342,
+      "n_frases": 29,
+      "rtf": 0.0517,
+      "latencia_media_s": 0.2888,
+      "latencia_p90_s": 0.4936,
+      "duracion_media_s": 5.5856,
+      "estado": "ok",
+      "wer": 0.0677,
+      "cer": 0.0242,
+      "sustituciones_top": [
+        {
+          "ref": "crakena",
+          "hip": "craquena",
+          "veces": 5
+        },
+        {
+          "ref": "galleta",
+          "hip": "cayeta",
+          "veces": 3
+        },
+        {
+          "ref": "galleta",
+          "hip": "calleta",
+          "veces": 2
+        },
+        {
+          "ref": "una",
+          "hip": "uno",
+          "veces": 2
+        },
+        {
+          "ref": "agotado",
+          "hip": "abotado",
+          "veces": 1
+        },
+        {
+          "ref": "galletas",
+          "hip": "calletas",
+          "veces": 1
+        },
+        {
+          "ref": "crakena",
+          "hip": "carquena",
+          "veces": 1
+        },
+        {
+          "ref": "galletas",
+          "hip": "cayetas",
+          "veces": 1
+        },
+        {
+          "ref": "cuca",
+          "hip": "kuka",
+          "veces": 1
+        },
+        {
+          "ref": "el",
+          "hip": "del",
+          "veces": 1
+        }
+      ]
+    },
+    "piper:es_MX-ald-medium": {
+      "motor": "piper",
+      "voz": "es_MX-ald-medium",
+      "tamano_mb": 60.2991,
+      "frecuencia_hz": 22050,
+      "carga_s": 0.3583,
+      "n_frases": 29,
+      "rtf": 0.0211,
+      "latencia_media_s": 0.1189,
+      "latencia_p90_s": 0.2043,
+      "duracion_media_s": 5.6344,
+      "estado": "ok",
+      "wer": 0.1068,
+      "cer": 0.0431,
+      "sustituciones_top": [
+        {
+          "ref": "ducales",
+          "hip": "tucales",
+          "veces": 3
+        },
+        {
+          "ref": "galleta",
+          "hip": "karieta",
+          "veces": 2
+        },
+        {
+          "ref": "cuca",
+          "hip": "kuka",
+          "veces": 2
+        },
+        {
+          "ref": "galleta",
+          "hip": "que",
+          "veces": 1
+        },
+        {
+          "ref": "crakena",
+          "hip": "ni",
+          "veces": 1
+        },
+        {
+          "ref": "agotado",
+          "hip": "gotado",
+          "veces": 1
+        },
+        {
+          "ref": "galleta",
+          "hip": "a",
+          "veces": 1
+        },
+        {
+          "ref": "crakena",
+          "hip": "craquena",
+          "veces": 1
+        },
+        {
+          "ref": "una",
+          "hip": "uno",
+          "veces": 1
+        },
+        {
+          "ref": "galleta",
+          "hip": "esta",
+          "veces": 1
+        }
+      ]
+    },
+    "piper:es_ES-davefx-medium": {
+      "motor": "piper",
+      "voz": "es_ES-davefx-medium",
+      "tamano_mb": 60.2991,
+      "frecuencia_hz": 22050,
+      "carga_s": 0.49,
+      "n_frases": 29,
+      "rtf": 0.0262,
+      "latencia_media_s": 0.1228,
+      "latencia_p90_s": 0.2117,
+      "duracion_media_s": 4.682,
+      "estado": "ok",
+      "wer": 0.0729,
+      "cer": 0.0224,
+      "sustituciones_top": [
+        {
+          "ref": "crakena",
+          "hip": "craquena",
+          "veces": 4
+        },
+        {
+          "ref": "galleta",
+          "hip": "talleta",
+          "veces": 2
+        },
+        {
+          "ref": "crakena",
+          "hip": "crequena",
+          "veces": 1
+        },
+        {
+          "ref": "cuca",
+          "hip": "pucca",
+          "veces": 1
+        },
+        {
+          "ref": "una",
+          "hip": "uno",
+          "veces": 1
+        },
+        {
+          "ref": "avena",
+          "hip": "avn",
+          "veces": 1
+        },
+        {
+          "ref": "galleta",
+          "hip": "kraken",
+          "veces": 1
+        },
+        {
+          "ref": "crakena",
+          "hip": "ya",
+          "veces": 1
+        },
+        {
+          "ref": "galletas",
+          "hip": "dietas",
+          "veces": 1
+        },
+        {
+          "ref": "entera",
+          "hip": "entra",
+          "veces": 1
+        }
+      ]
+    },
+    "piper:es_AR-daniela-high": {
+      "motor": "piper",
+      "voz": "es_AR-daniela-high",
+      "tamano_mb": 108.9156,
+      "frecuencia_hz": 22050,
+      "carga_s": 1.1778,
+      "n_frases": 29,
+      "rtf": 0.094,
+      "latencia_media_s": 0.3878,
+      "latencia_p90_s": 0.595,
+      "duracion_media_s": 4.1275,
+      "estado": "ok",
+      "wer": 0.1641,
+      "cer": 0.058,
+      "sustituciones_top": [
+        {
+          "ref": "galleta",
+          "hip": "caleta",
+          "veces": 3
+        },
+        {
+          "ref": "galleta",
+          "hip": "talleta",
+          "veces": 2
+        },
+        {
+          "ref": "crakena",
+          "hip": "craquela",
+          "veces": 2
+        },
+        {
+          "ref": "una",
+          "hip": "uno",
+          "veces": 2
+        },
+        {
+          "ref": "galletas",
+          "hip": "caletas",
+          "veces": 2
+        },
+        {
+          "ref": "galleta",
+          "hip": "paleta",
+          "veces": 2
+        },
+        {
+          "ref": "cuca",
+          "hip": "cucas",
+          "veces": 2
+        },
+        {
+          "ref": "en",
+          "hip": "de",
+          "veces": 2
+        },
+        {
+          "ref": "galleta",
+          "hip": "galletas",
+          "veces": 1
+        },
+        {
+          "ref": "crakena",
+          "hip": "kraken",
+          "veces": 1
+        }
+      ]
+    },
+    "kokoro:ef_dora": {
+      "motor": "kokoro",
+      "voz": "ef_dora",
+      "tamano_mb": 114.9899,
+      "frecuencia_hz": 24000,
+      "carga_s": 0.6711,
+      "n_frases": 29,
+      "rtf": 0.3285,
+      "latencia_media_s": 1.5261,
+      "latencia_p90_s": 2.2578,
+      "duracion_media_s": 4.6463,
+      "estado": "ok",
+      "wer": 0.0573,
+      "cer": 0.0378,
+      "sustituciones_top": [
+        {
+          "ref": "crakena",
+          "hip": "craquena",
+          "veces": 6
+        },
+        {
+          "ref": "cuca",
+          "hip": "kuka",
+          "veces": 2
+        },
+        {
+          "ref": "una",
+          "hip": "uno",
+          "veces": 1
+        },
+        {
+          "ref": "cuca",
+          "hip": "cooka",
+          "veces": 1
+        }
+      ]
+    },
+    "kokoro:em_alex": {
+      "motor": "kokoro",
+      "voz": "em_alex",
+      "tamano_mb": 114.9899,
+      "frecuencia_hz": 24000,
+      "carga_s": 0.7185,
+      "n_frases": 29,
+      "rtf": 0.2103,
+      "latencia_media_s": 0.9921,
+      "latencia_p90_s": 1.7713,
+      "duracion_media_s": 4.7176,
+      "estado": "ok",
+      "wer": 0.0495,
+      "cer": 0.0246,
+      "sustituciones_top": [
+        {
+          "ref": "crakena",
+          "hip": "craquena",
+          "veces": 6
+        },
+        {
+          "ref": "cuca",
+          "hip": "kuka",
+          "veces": 3
+        },
+        {
+          "ref": "una",
+          "hip": "uno",
+          "veces": 1
+        },
+        {
+          "ref": "galleta",
+          "hip": "cayeta",
+          "veces": 1
+        },
+        {
+          "ref": "cuca",
+          "hip": "cooka",
+          "veces": 1
+        },
+        {
+          "ref": "un",
+          "hip": "uno",
+          "veces": 1
+        }
+      ]
+    }
+  },
+  "asr_estado": {
+    "estado": "ok",
+    "dispositivo": "cpu"
+  },
+  "muestras_mos": {
+    "por_voz": 10,
+    "voces": 6
+  }
+}

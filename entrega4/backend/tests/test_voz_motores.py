@@ -83,8 +83,39 @@ def test_prompt_inicial_configurable():
     con, sin = ModeloWhisperFalso(), ModeloWhisperFalso()
     motor_con(con, usar_prompt=True)[0].transcribir(AUDIO)
     motor_con(sin, usar_prompt=False)[0].transcribir(AUDIO)
-    assert "botella" in con.llamadas[0]["initial_prompt"]
+    assert con.llamadas[0]["initial_prompt"] == stt.PROMPT_VOCABULARIO
     assert sin.llamadas[0]["initial_prompt"] is None
+
+
+def test_prompt_estatico_habla_del_catalogo_real():
+    for palabra in ("avena", "Crakeña", "Ducales", "leche", "Cuca"):
+        assert palabra in stt.PROMPT_VOCABULARIO
+    for vieja in ("botella", "gaseosa", "café", "snack", "fruta"):
+        assert vieja not in stt.PROMPT_VOCABULARIO
+
+
+def test_prompt_con_los_nombres_dados():
+    prompt = stt.prompt_vocabulario(["Avena original", "Leche entera", "Galleta Cuca"])
+    assert "Avena original, Leche entera y Galleta Cuca" in prompt
+    assert "Existencias" in prompt
+    assert "Leche entera" in stt.prompt_vocabulario(["Leche entera"])
+
+
+def test_prompt_sin_nombres_es_el_estatico():
+    assert stt.prompt_vocabulario([]) == stt.PROMPT_VOCABULARIO
+    assert stt.prompt_vocabulario(["", "  "]) == stt.PROMPT_VOCABULARIO
+
+
+def test_prompt_por_llamada_reemplaza_al_estatico():
+    modelo = ModeloWhisperFalso()
+    motor_con(modelo)[0].transcribir(AUDIO, prompt="Inventario: yogur.")
+    assert modelo.llamadas[0]["initial_prompt"] == "Inventario: yogur."
+
+
+def test_prompt_por_llamada_se_ignora_si_el_motor_no_usa_prompt():
+    modelo = ModeloWhisperFalso()
+    motor_con(modelo, usar_prompt=False)[0].transcribir(AUDIO, prompt="Inventario: yogur.")
+    assert modelo.llamadas[0]["initial_prompt"] is None
 
 
 def test_dispositivo_y_tipo_de_calculo():

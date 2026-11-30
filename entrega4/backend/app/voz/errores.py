@@ -7,3 +7,7 @@ class ModeloDesconocido(ValueError):
 
 class ModeloNoDisponible(RuntimeError):
     """El modelo existe pero sus archivos no están en el equipo y no se pueden descargar."""
+
+
+class BibliotecaNoInstalada(ModeloNoDisponible):
+    """Falta la biblioteca (opcional) de un motor; el mensaje indica cómo instalarla."""
