@@ -57,6 +57,60 @@ def leer_respuestas(rutas) -> list:
     return filas
 
 
+# ---------------------------------------------------------------- códigos de la página web de la prueba
+
+PREFIJO_CODIGO = "MOS1"
+
+
+def muestras_del_kit(ruta_clave) -> list:
+    """Nombres de las muestras en el orden que usa el código de la página web (orden alfabético)."""
+    with open(ruta_clave, encoding="utf-8", newline="") as f:
+        return sorted(fila["muestra"] for fila in csv.DictReader(f))
+
+
+def leer_codigos(texto: str, muestras: list) -> dict:
+    """{oyente: [filas]} a partir de los códigos «MOS1;<nombre>;<dígitos>» que entrega la página de la prueba.
+
+    Cada dígito es el puntaje de una muestra, en el orden de `muestras` (0 = sin puntuar). El texto puede traer
+    otras líneas (un chat pegado, por ejemplo): solo se leen las que contienen un código. Si un oyente aparece
+    dos veces vale el último código, porque pudo revisar sus puntajes y volver a enviarlo.
+    """
+    por_oyente = {}
+    for n, linea in enumerate(texto.splitlines(), start=1):
+        inicio = linea.find(PREFIJO_CODIGO + ";")
+        if inicio < 0:
+            continue
+        partes = linea[inicio:].strip().split(";")
+        if len(partes) != 3 or not partes[1].strip():
+            raise ValueError(f"Línea {n}: el código debe tener la forma {PREFIJO_CODIGO};<nombre>;<dígitos>.")
+        oyente, digitos = partes[1].strip(), partes[2].strip()
+        if len(digitos) != len(muestras) or any(d not in "012345" for d in digitos):
+            raise ValueError(f"Línea {n} ({oyente}): se esperaban {len(muestras)} dígitos de 0 a 5 y llegaron "
+                             f"{len(digitos)}. ¿Es el código de otro kit?")
+        por_oyente[oyente] = [{"oyente": oyente, "muestra": m, "puntaje": int(d)}
+                              for m, d in zip(muestras, digitos) if d != "0"]
+    return por_oyente
+
+
+def _nombre_archivo(oyente: str) -> str:
+    base = "".join(c if c.isalnum() else "_" for c in oyente.lower()).strip("_")
+    return f"mos_{base or 'oyente'}.csv"
+
+
+def escribir_codigos(texto: str, ruta_clave, carpeta) -> list:
+    """Convierte los códigos en mos_<oyente>.csv (el mismo formato que se llena a mano) y devuelve las rutas."""
+    carpeta = Path(carpeta)
+    rutas = []
+    for oyente, filas in leer_codigos(texto, muestras_del_kit(ruta_clave)).items():
+        ruta = carpeta / _nombre_archivo(oyente)
+        with open(ruta, "w", encoding="utf-8", newline="") as f:
+            escritor = csv.DictWriter(f, fieldnames=["oyente", "muestra", "puntaje"])
+            escritor.writeheader()
+            escritor.writerows(filas)
+        rutas.append(ruta)
+    return rutas
+
+
 def calcular_mos(rutas_respuestas, ruta_clave) -> dict:
     with open(ruta_clave, encoding="utf-8", newline="") as f:
         voz_de = {fila["muestra"]: fila["voz"] for fila in csv.DictReader(f)}
@@ -89,7 +143,20 @@ def tabla_resumen(resultado: dict) -> str:
 
 def main(args) -> int:
     ruta_clave = Path(args.clave) if args.clave else _carpeta_kit() / "clave_oculta.csv"
-    rutas = args.respuestas or respuestas_por_defecto()
+    if getattr(args, "codigos", None):
+        if not ruta_clave.is_file():
+            print(f"No se encontró la clave del kit ({ruta_clave}). Genere el kit con el subcomando tts.")
+            return 1
+        try:
+            texto = Path(args.codigos).read_text(encoding="utf-8-sig")
+            for ruta in escribir_codigos(texto, ruta_clave, ruta_clave.parent):
+                print(f"Respuestas importadas: {ruta}")
+        except (OSError, ValueError) as e:
+            print(f"Error: {e}")
+            return 1
+        rutas = args.respuestas or sorted(ruta_clave.parent.glob("mos_*.csv"))
+    else:
+        rutas = args.respuestas or respuestas_por_defecto()
     if not ruta_clave.is_file() or not rutas:
         print(f"No se encontró el kit de MOS en {_carpeta_kit()}.\n"
               "Genérelo con el subcomando tts, haga que los oyentes llenen mos_<nombre>.csv y vuelva a ejecutar mos.")
@@ -99,7 +166,7 @@ def main(args) -> int:
     except ValueError as e:
         print(f"Error: {e}")
         return 1
-    carpeta = Path(CARPETA_EVIDENCIAS)
+    carpeta = Path(getattr(args, "salida", None) or CARPETA_EVIDENCIAS)
     carpeta.mkdir(parents=True, exist_ok=True)
     ruta = carpeta / "mos.json"
     ruta.write_text(json.dumps(resultado, indent=2, ensure_ascii=False), encoding="utf-8")

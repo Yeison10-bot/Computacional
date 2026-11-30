@@ -209,7 +209,7 @@ def main(args) -> int:
     resultado, filas, _ = ejecutar(frases, configs, motores_tts.crear_sintetizador, motores_stt.crear_motor,
                                    asr=args.asr, dispositivo=args.dispositivo, semilla=args.semilla,
                                    carpeta_muestras=None if args.sin_kit else _carpeta_muestras())
-    ruta_json, ruta_csv = escribir_salidas(resultado, filas)
+    ruta_json, ruta_csv = escribir_salidas(resultado, filas, carpeta_evidencias=getattr(args, "salida", None))
     print(tabla_resumen(resultado))
     print(f"\nResultados: {ruta_json}\nDetalle por frase: {ruta_csv}")
     if not args.sin_kit and "muestras_mos" in resultado:

@@ -267,7 +267,7 @@ def main(args) -> int:
     ruido = conjuntos.cargar("ruido", semilla=args.semilla)
     resultado = ejecutar(sintetico, grab, ruido, detectores_vad.FABRICAS, motores_stt.crear_motor,
                          modelo=args.modelo, dispositivo=args.dispositivo, semilla=args.semilla)
-    ruta = escribir_salida(resultado)
+    ruta = escribir_salida(resultado, carpeta_evidencias=getattr(args, "salida", None))
     print(tabla_resumen(resultado))
     print(f"\nResultados: {ruta}")
     return 0

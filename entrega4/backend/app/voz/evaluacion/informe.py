@@ -370,7 +370,7 @@ def generar_graficas(datos: dict, carpeta) -> list:
 
 
 def main(args) -> int:
-    carpeta = Path(CARPETA_EVIDENCIAS)
+    carpeta = Path(getattr(args, "salida", None) or CARPETA_EVIDENCIAS)
     datos, problemas = cargar_resultados(carpeta)
     for p in problemas:
         print(f"Se omite un JSON ilegible: {p}")

@@ -177,6 +177,23 @@ def test_main_lee_los_json_y_escribe_el_informe(tmp_path, monkeypatch):
     assert (tmp_path / "vad_f1_por_snr.png").is_file() and (tmp_path / "tts_inteligibilidad_vs_rtf.png").is_file()
 
 
+def test_main_con_salida_usa_otra_carpeta_y_no_toca_la_de_siempre(tmp_path, monkeypatch):
+    normal, otra = tmp_path / "normal", tmp_path / "portatil"
+    monkeypatch.setattr(informe, "CARPETA_EVIDENCIAS", normal)
+    otra.mkdir()
+    (otra / "vad.json").write_text(json.dumps(vad_json()), encoding="utf-8")
+    args = cli.construir_parser().parse_args(["informe", "--salida", str(otra)])
+    assert informe.main(args) == 0
+    assert (otra / "resultados_voz.md").is_file()
+    assert not normal.exists()
+
+
+def test_todos_los_subcomandos_aceptan_salida():
+    for orden in ("stt", "vad", "tts", "mos", "informe"):
+        assert cli.construir_parser().parse_args([orden]).salida is None
+        assert cli.construir_parser().parse_args([orden, "--salida", "x"]).salida == "x"
+
+
 def test_main_ignora_un_json_corrupto_y_lo_informa(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(informe, "CARPETA_EVIDENCIAS", tmp_path)
     (tmp_path / "vad.json").write_text("{no es json", encoding="utf-8")

@@ -241,7 +241,8 @@ def main(args) -> int:
         return 0
     resultado, filas = ejecutar(muestras, args.modelos or list(motores_stt.CONFIGS), DetectorSilero(),
                                 conjunto=args.conjunto, semilla=args.semilla, dispositivo=args.dispositivo)
-    ruta_json, ruta_csv = escribir_salidas(resultado, filas, args.conjunto)
+    ruta_json, ruta_csv = escribir_salidas(resultado, filas, args.conjunto,
+                                           carpeta_evidencias=getattr(args, "salida", None))
     print(tabla_resumen(resultado))
     print(f"\nResultados: {ruta_json}\nDetalle por clip: {ruta_csv}")
     return 0

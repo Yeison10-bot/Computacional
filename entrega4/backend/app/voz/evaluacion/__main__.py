@@ -76,6 +76,9 @@ def _opciones_mos(p: argparse.ArgumentParser):
                         "mos_*.csv de datos/voz/_muestras_tts/")
     p.add_argument("--clave", default=None,
                    help="clave oculta muestra -> voz; por defecto datos/voz/_muestras_tts/clave_oculta.csv")
+    p.add_argument("--codigos", default=None, metavar="TXT",
+                   help="archivo de texto con los códigos MOS1;<nombre>;<dígitos> de la página web de la prueba; "
+                        "se convierten en mos_<nombre>.csv junto a la clave antes de calcular")
 
 
 COMANDOS = {
@@ -93,7 +96,11 @@ def construir_parser() -> argparse.ArgumentParser:
                                      description="Evaluación reproducible de los modelos de voz.")
     sub = parser.add_subparsers(dest="orden", required=True)
     for nombre, (ayuda, opciones, _) in COMANDOS.items():
-        opciones(sub.add_parser(nombre, help=ayuda, description=ayuda))
+        p = sub.add_parser(nombre, help=ayuda, description=ayuda)
+        opciones(p)
+        p.add_argument("--salida", default=None, metavar="CARPETA",
+                       help="carpeta de los resultados (por defecto docs/evidencias/voz/); sirve para guardar aparte "
+                            "las mediciones de otro equipo sin pisar las existentes")
     return parser
 
 
