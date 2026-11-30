@@ -107,9 +107,11 @@ function frasesDeAnuncio(ev, producto, existencias) {
   const unidades = n === 1 ? "una unidad" : `${n} unidades`;
   const quedan = existencias == null ? "" : existencias === 1 ? " Queda una unidad." : ` Quedan ${existencias}.`;
   if (ev.tipo === "venta") {
+    // «El producto ...» concuerda con cualquier nombre (Leche entera, Galletas Ducales).
+    if (existencias === 0) return `El producto ${ev.nombre} se encuentra agotado.`;
     let frase = `${n === 1 ? "Se vendió" : "Se vendieron"} ${unidades} de ${ev.nombre}.${quedan}`;
     if (existencias != null && producto && existencias <= producto.stock_minimo) {
-      frase += existencias === 0 ? ` Atención: se agotó ${ev.nombre}.` : ` Atención: ${ev.nombre} está en el stock mínimo.`;
+      frase += ` Atención: ${ev.nombre} está en el stock mínimo.`;
     }
     return frase;
   }
