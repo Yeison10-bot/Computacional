@@ -1,12 +1,13 @@
-# Despliegue en el servidor (https://entrega3.yeison.stream)
+# Despliegue en el servidor (https://entrega4.yeison.stream)
 
 La aplicación corre en el servidor de la casa con Docker y se publica con el túnel
 de Cloudflare ya existente (`yeison-casa`, contenedor `tunel-yeison`), igual que
-entrega1 y entrega2.
+entrega1, entrega2 y entrega3. Convive con la tercera entrega: aquí los contenedores,
+los volúmenes y la red se llaman `inventario4`.
 
 ```
-iPhone / PC ──https──▶ Cloudflare ──túnel──▶ tunel-yeison ──▶ inventario-app:8000 ──▶ inventario-db
-                                                              (API + página web)      (PostgreSQL 17)
+iPhone / PC ──https──▶ Cloudflare ──túnel──▶ tunel-yeison ──▶ inventario4-app:8000 ──▶ inventario4-db
+                                                              (API + página web + voz)   (PostgreSQL 17)
 ```
 
 ## Qué cambia respecto al computador de desarrollo
@@ -15,58 +16,48 @@ iPhone / PC ──https──▶ Cloudflare ──túnel──▶ tunel-yeison �
 |---|---|---|
 | Página web | Vite en `http://localhost:5180` | La sirve la misma API (frontend compilado) |
 | Login | Desactivado (sin `ADMIN_CLAVE`) | **Obligatorio** |
-| Cámara de la vitrina | La del navegador o una conectada al PC | **Solo la del dispositivo que abre la página** (celular o PC). Funciona porque la página va por https |
-| YOLO | GPU (RTX 3050) | CPU (más lento al entrenar; inferencia medida en CPU a 640 px: YOLO11n ≈ 41 ms (≈ 24 análisis/s), YOLO11s ≈ 100 ms (≈ 10 análisis/s); la detección en vivo a 5 análisis/s funciona con ambos) |
-| Datos | `datos/` del proyecto | Volúmenes de Docker `inventario-datos`, `inventario-modelos`, `inventario-postgres` |
+| Cámara y micrófono | Los del navegador o los conectados al PC | **Solo los del dispositivo que abre la página** (celular o PC). Funcionan porque la página va por https |
+| YOLO | GPU (RTX 3050) | CPU (más lento al entrenar; la detección en vivo funciona) |
+| Voz | Parakeet y Piper en CPU | Igual, en un CPU más modesto (Ryzen 3 3200U): las respuestas tardan algo más |
+| Datos | `datos/` y `modelos_voz/` del proyecto | Volúmenes de Docker `inventario4_datos`, `inventario4_modelos`, `inventario4_modelos-voz`, `inventario4_postgres` |
 
 ## Primera vez
 
-En el servidor (por SSH):
+1. En el servidor (por SSH):
 
-```bash
-git clone https://github.com/Yeison10-bot/Computacional.git ~/Computacional
-bash ~/Computacional/entrega3/despliegue/desplegar.sh
-```
+   ```bash
+   git clone https://github.com/Yeison10-bot/Computacional.git ~/Computacional   # si no existe
+   bash ~/Computacional/entrega4/despliegue/desplegar.sh
+   ```
 
-El script:
-1. Actualiza el código desde GitHub.
-2. Crea `entrega3/.env` con contraseñas aleatorias **y muestra la contraseña del login** (usuario `admin`). Guárdala.
-3. Construye e inicia los contenedores `inventario-db` e `inventario-app` (la primera vez tarda: descarga PyTorch).
-4. Conecta el contenedor del túnel a la red `inventario-red`.
-5. Agrega `entrega3.yeison.stream → http://inventario-app:8000` al `config.yml` del túnel (guarda un respaldo) y reinicia el túnel.
-6. Crea el registro DNS. Si no encuentra el certificado de Cloudflare, indica cómo crear el CNAME a mano en el panel.
+   El script actualiza el código, crea `entrega4/.env` con contraseñas aleatorias **y muestra la
+   contraseña del login** (usuario `admin`; guárdala), construye la imagen, baja los modelos de voz
+   al volumen, inicia `inventario4-db` e `inventario4-app`, conecta el túnel a la red `inventario4-red`,
+   agrega `entrega4.yeison.stream → http://inventario4-app:8000` al `config.yml` del túnel (con
+   respaldo) y crea el registro DNS (o indica cómo crearlo a mano).
+
+2. En el portátil, desde la carpeta `entrega4`, subir lo que no va en GitHub (copia de la base de
+   datos, fotos, evidencias, último entrenamiento y `best.pt`):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\despliegue\subir_datos.ps1
+   ```
+
+   La copia de la base solo se carga si la del servidor no tiene datos propios.
 
 ## Actualizar después de cambios
 
-En el portátil: copiar los cambios a `D:\Tercer Corte\Computacional\entrega3`, commit y push.
-En el servidor: `bash ~/Computacional/entrega3/despliegue/desplegar.sh` (los datos se conservan).
+Commit y push en el portátil; en el servidor, `bash ~/Computacional/entrega4/despliegue/desplegar.sh`
+(los datos se conservan). Si cambió el modelo o las fotos, volver a correr `subir_datos.ps1`.
 
 ## Tareas comunes
 
 ```bash
-cd ~/Computacional/entrega3
+cd ~/Computacional/entrega4
 docker compose logs -f app                  # ver qué pasa
 docker compose restart app                  # reiniciar
 nano .env && docker compose up -d           # cambiar la contraseña del login
-```
-
-**Usar el modelo entrenado en el portátil** (más rápido que entrenar en el servidor):
-
-```bash
-# desde el portátil (PowerShell):
-scp "D:\Tercer Corte\Vision_Computacional\vision\modelos\best.pt" yeison10@100.122.55.32:/tmp/best.pt
-# en el servidor:
-docker cp /tmp/best.pt inventario-app:/app/vision/modelos/best.pt
-# Copia también best.json (umbrales de confianza por categoría) de la misma manera;
-# sin él, o si es de otro best.pt, el detector usa 0.4 para todas las categorías.
-# y en la página: Entrenar modelo / Vitrina → el modelo se recarga al iniciar el monitoreo
-# (o: curl -X POST con sesión a /api/vision/recargar; lo más simple: docker compose restart app)
-```
-
-**Copia de seguridad de la base de datos:**
-
-```bash
-docker exec inventario-db pg_dump -U postgres inventario_cafeteria > respaldo_$(date +%F).sql
+docker exec inventario4-db pg_dump -U postgres inventario_cafeteria > respaldo_$(date +%F).sql   # respaldo
 ```
 
 ## Límites a tener en cuenta

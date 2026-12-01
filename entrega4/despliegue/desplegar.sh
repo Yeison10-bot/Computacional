@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
-# Despliega (o actualiza) la tercera entrega en el servidor y la publica en
-# https://entrega3.yeison.stream con el túnel de Cloudflare existente.
+# Despliega (o actualiza) la cuarta entrega en el servidor y la publica en
+# https://entrega4.yeison.stream con el túnel de Cloudflare existente. Convive con la
+# tercera entrega (entrega3.yeison.stream): contenedores, volúmenes y red se llaman inventario4.
 #
 # Primera vez, en el servidor:
-#     git clone https://github.com/Yeison10-bot/Computacional.git ~/Computacional
-#     bash ~/Computacional/entrega3/despliegue/desplegar.sh
-# Para actualizar después de un push: el mismo segundo comando.
+#     git clone https://github.com/Yeison10-bot/Computacional.git ~/Computacional   (si no existe)
+#     bash ~/Computacional/entrega4/despliegue/desplegar.sh
+# y luego, en el portátil, despliegue/subir_datos.ps1 (base de datos, fotos y best.pt).
+# Para actualizar después de un push: el mismo comando del servidor (los datos se conservan).
 #
 # Es seguro ejecutarlo varias veces: cada paso revisa si ya estaba hecho.
 set -euo pipefail
 
-DOMINIO="${DOMINIO:-entrega3.yeison.stream}"
+DOMINIO="${DOMINIO:-entrega4.yeison.stream}"
 TUNEL="${TUNEL:-yeison-casa}"                       # nombre del Named Tunnel
 CONTENEDOR_TUNEL="${CONTENEDOR_TUNEL:-tunel-yeison}" # contenedor de cloudflared
 CONFIG_TUNEL="${CONFIG_TUNEL:-$HOME/tunel-yeison/config.yml}"
-SERVICIO="http://inventario-app:8000"
+RED="inventario4-red"
+PUERTO=8091
+SERVICIO="http://inventario4-app:8000"
 
-cd "$(dirname "$0")/.."   # carpeta entrega3/
+cd "$(dirname "$0")/.."   # carpeta entrega4/
 echo "==> Carpeta: $(pwd)"
 
 echo "==> 1. Código más reciente de GitHub"
@@ -41,25 +45,32 @@ else
   echo "    .env ya existe (no se modifica)"
 fi
 
-echo "==> 3. Construir e iniciar los contenedores (la primera vez tarda varios minutos)"
-docker compose up -d --build
+echo "==> 3. Construir la imagen (la primera vez tarda varios minutos)"
+docker compose build app
 
-echo -n "==> 4. Esperando a que la app responda"
+echo "==> 4. Modelos de voz (Parakeet y Piper, ~0,7 GB, solo la primera vez)"
+docker compose run --rm --no-deps app python -m backend.app.voz.descargar_modelos \
+  || echo "    AVISO: no se pudieron descargar; la app los intentará bajar al primer uso de la voz"
+
+echo "==> 5. Iniciar los contenedores"
+docker compose up -d
+
+echo -n "==> 6. Esperando a que la app responda"
 for _ in $(seq 1 90); do
-  if curl -fsS http://127.0.0.1:8090/api/salud >/dev/null 2>&1; then echo " ✓"; break; fi
+  if curl -fsS "http://127.0.0.1:$PUERTO/api/salud" >/dev/null 2>&1; then echo " ✓"; break; fi
   echo -n "."; sleep 2
 done
-curl -fsS http://127.0.0.1:8090/api/salud >/dev/null || { echo; echo "La app no responde: revisa 'docker compose logs app'"; exit 1; }
+curl -fsS "http://127.0.0.1:$PUERTO/api/salud" >/dev/null || { echo; echo "La app no responde: revisa 'docker compose logs app'"; exit 1; }
 
-echo "==> 5. Conectar el túnel ($CONTENEDOR_TUNEL) a la red de la app"
-if docker inspect -f '{{json .NetworkSettings.Networks}}' "$CONTENEDOR_TUNEL" | grep -q '"inventario-red"'; then
+echo "==> 7. Conectar el túnel ($CONTENEDOR_TUNEL) a la red de la app"
+if docker inspect -f '{{json .NetworkSettings.Networks}}' "$CONTENEDOR_TUNEL" | grep -q "\"$RED\""; then
   echo "    ya estaba conectado"
 else
-  docker network connect inventario-red "$CONTENEDOR_TUNEL"
+  docker network connect "$RED" "$CONTENEDOR_TUNEL"
   echo "    conectado"
 fi
 
-echo "==> 6. Ruta $DOMINIO en $CONFIG_TUNEL"
+echo "==> 8. Ruta $DOMINIO en $CONFIG_TUNEL"
 if grep -q "hostname: *$DOMINIO" "$CONFIG_TUNEL"; then
   echo "    ya existía"
 else
@@ -81,7 +92,7 @@ else
   echo "    agregada y túnel reiniciado (respaldo guardado junto al archivo)"
 fi
 
-echo "==> 7. Registro DNS de $DOMINIO"
+echo "==> 9. Registro DNS de $DOMINIO"
 CERT=""
 for c in "$(dirname "$CONFIG_TUNEL")/cert.pem" "$HOME/.cloudflared/cert.pem"; do [ -f "$c" ] && CERT="$c" && break; done
 if [ -n "$CERT" ]; then
@@ -92,9 +103,10 @@ if [ -n "$CERT" ]; then
 else
   ID="$(grep -E '^ *tunnel:' "$CONFIG_TUNEL" | awk '{print $2}')"
   echo "    No encontré cert.pem para crearlo automáticamente. Créalo en el panel de Cloudflare:"
-  echo "    DNS → Agregar registro → Tipo CNAME · Nombre entrega3 · Destino ${ID:-<id-del-túnel>}.cfargotunnel.com · Proxy activado"
+  echo "    DNS → Agregar registro → Tipo CNAME · Nombre ${DOMINIO%%.*} · Destino ${ID:-<id-del-túnel>}.cfargotunnel.com · Proxy activado"
 fi
 
 echo
 echo "Listo: https://$DOMINIO"
+echo "Datos (base, fotos, best.pt): en el portátil, despliegue/subir_datos.ps1"
 echo "Logs: docker compose logs -f app"

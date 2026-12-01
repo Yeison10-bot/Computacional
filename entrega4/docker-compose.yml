@@ -1,23 +1,24 @@
 # Despliegue en el servidor: API + página web (app) y PostgreSQL (db).
 # Uso (desde esta carpeta, con el archivo .env creado a partir de .env.produccion.example):
 #     docker compose up -d --build
+# Convive con la tercera entrega (proyecto "inventario"): aquí todo se llama inventario4.
 # La app no publica puertos a Internet: el túnel de Cloudflare la alcanza por la red
-# "inventario-red" (ver despliegue/desplegar.sh). Para probarla en el propio servidor:
-#     curl http://127.0.0.1:8090/api/salud
+# "inventario4-red" (ver despliegue/desplegar.sh). Para probarla en el propio servidor:
+#     curl http://127.0.0.1:8091/api/salud
 
-name: inventario
+name: inventario4
 
 services:
   db:
     image: postgres:17
-    container_name: inventario-db
+    container_name: inventario4-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
       POSTGRES_DB: ${DB_NAME:-inventario_cafeteria}
     volumes:
-      - inventario-postgres:/var/lib/postgresql/data
+      - postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -27,8 +28,8 @@ services:
 
   app:
     build: .
-    image: inventario-app
-    container_name: inventario-app
+    image: inventario4-app
+    container_name: inventario4-app
     restart: unless-stopped
     depends_on:
       db:
@@ -45,21 +46,23 @@ services:
       CAMARA_SERVIDOR: "false"   # solo la cámara del dispositivo que abre la página
       COOKIE_SEGURA: "true"      # la página se abre por https (Cloudflare)
     volumes:
-      - inventario-datos:/app/datos            # fotos, videos, dataset, evidencias, entrenamientos
-      - inventario-modelos:/app/vision/modelos # yolo11n.pt y el best.pt entrenado
+      - datos:/app/datos                # fotos, videos, dataset, evidencias, entrenamientos
+      - modelos:/app/vision/modelos     # yolo11n.pt y el best.pt entrenado
+      - modelos-voz:/app/modelos_voz    # Parakeet y Piper (los baja despliegue/desplegar.sh)
     # El entrenamiento usa procesos auxiliares que comparten memoria (/dev/shm).
     shm_size: 1gb
     ports:
-      - "127.0.0.1:8090:8000"   # solo accesible desde el propio servidor (pruebas)
-    networks: [interna, inventario-red]
+      - "127.0.0.1:8091:8000"   # solo accesible desde el propio servidor (pruebas)
+    networks: [interna, inventario4-red]
 
 volumes:
-  inventario-postgres:
-  inventario-datos:
-  inventario-modelos:
+  postgres:
+  datos:
+  modelos:
+  modelos-voz:
 
 networks:
   interna:
   # Red con nombre fijo a la que se conecta el contenedor del túnel de Cloudflare.
-  inventario-red:
-    name: inventario-red
+  inventario4-red:
+    name: inventario4-red
