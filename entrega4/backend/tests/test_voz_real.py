@@ -1,7 +1,12 @@
-"""Prueba de humo con los modelos reales (CPU): Piper sintetiza, el VAD recorta y faster-whisper transcribe.
+"""Prueba de humo con los modelos reales (CPU): Piper sintetiza, el VAD recorta y el reconocedor configurado
+en la aplicación (Parakeet por defecto, o el que diga VOZ_STT_MOTOR) transcribe.
 
 Se omite si los modelos no están descargados (python -m backend.app.voz.descargar_modelos). Para ver los
 tiempos:  pytest backend/tests/test_voz_real.py -s
+
+Piper sintetiza con ruido aleatorio, así que el audio cambia en cada corrida. Con 8 síntesis de cada frase,
+Parakeet transcribió las 24 sin errores; Whisper small quedó justo en el límite con «Dime cuánto se vendió
+hoy» (similitud mínima de 0,80, y a veces 0,73).
 """
 
 import difflib
@@ -16,10 +21,18 @@ from backend.app.voz import audio, config, stt, tts, vad
 
 CARPETA = config.carpeta_modelos()
 VOZ = config.tts_voz()
-MODELO = config.stt_modelo()
+RECONOCEDOR = stt.crear_stt(config.stt_motor(), config.stt_modelo(), dispositivo="cpu", carpeta=CARPETA,
+                            descarga_automatica=False)   # crearlo no carga el modelo
+
+
+def _reconocedor_descargado():
+    if isinstance(RECONOCEDOR, stt.Parakeet):
+        return RECONOCEDOR.descargado()
+    return (RECONOCEDOR.ruta_modelo / "model.bin").exists()   # Whisper
+
 
 pytestmark = pytest.mark.skipif(
-    not ((CARPETA / "whisper" / MODELO / "model.bin").exists() and (CARPETA / "piper" / f"{VOZ}.onnx").exists()),
+    not (_reconocedor_descargado() and (CARPETA / "piper" / f"{VOZ}.onnx").exists()),
     reason="faltan los modelos de voz (ver descargar_modelos.py)")
 
 FRASES = ["Cuántas botellas de agua quedan en la vitrina", "Dime cuánto se vendió hoy",
@@ -34,9 +47,8 @@ def normalizar(texto):
 
 @pytest.fixture(scope="module")
 def motores():
-    reconocedor = stt.FasterWhisper(MODELO, dispositivo="cpu", carpeta=CARPETA, descarga_automatica=False)
     sintetizador = tts.Piper(VOZ, carpeta=CARPETA, descarga_automatica=False)
-    return reconocedor, sintetizador, vad.DetectorSilero()
+    return RECONOCEDOR, sintetizador, vad.DetectorSilero()
 
 
 def test_ida_y_vuelta_texto_voz_texto(motores):

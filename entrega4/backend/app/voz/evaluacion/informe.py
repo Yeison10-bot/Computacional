@@ -107,6 +107,28 @@ def _tabla_wer_por_condicion(resultado: dict) -> list:
     return _tabla(["Configuración", *condiciones], filas) if len(condiciones) > 1 and filas else []
 
 
+def _tabla_por_conjunto(resultado: dict) -> list:
+    """WER e intención de las grabaciones reales separadas en frases de prueba y de entrenamiento."""
+    conjuntos = [c for c in ("prueba", "entrenamiento")
+                 if any(c in x.get("por_conjunto", {}) for x in resultado["configs"].values())]
+    if len(conjuntos) < 2:                            # solo tiene sentido si se evaluaron los dos
+        return []
+    filas = []
+    for n, c in resultado["configs"].items():
+        if c.get("estado") != "ok":
+            continue
+        por = c.get("por_conjunto", {})
+        filas.append([n] + [_n(por.get(k, {}).get("n_clips"), "{}") for k in conjuntos]
+                     + [_n(por.get(k, {}).get("wer")) for k in conjuntos]
+                     + [_n(por.get(k, {}).get("intencion_exactitud"), "{:.2f}") for k in conjuntos])
+    encabezados = (["Configuración"] + [f"Clips {k}" for k in conjuntos] + [f"WER {k}" for k in conjuntos]
+                   + [f"Intención {k}" for k in conjuntos])
+    return (["Por conjunto de frases. El clasificador de intenciones se entrenó con los textos de `entrenamiento`, así "
+             "que su exactitud ahí es optimista: la cifra de punta a punta que cuenta es la de `prueba`. Los "
+             "reconocedores son preentrenados y no vieron ningún audio, así que el WER vale en ambos.", ""]
+            + _tabla(encabezados, filas))
+
+
 def _seccion_asr(datos: dict) -> list:
     lineas = ["## 1. Reconocimiento de voz (ASR)", ""]
     if "stt_grabaciones" not in datos and "stt_sintetico" not in datos:
@@ -127,6 +149,7 @@ def _seccion_asr(datos: dict) -> list:
         por_condicion = _tabla_wer_por_condicion(r)
         if por_condicion:
             lineas += ["WER por condición de ruido:", ""] + por_condicion
+        lineas += _tabla_por_conjunto(r)
     lineas += _decision_asr(datos)
     return lineas
 
@@ -236,9 +259,9 @@ def _seccion_tts(datos: dict) -> list:
                           _n(v["tamano_mb"], "{:.0f}"), _n(v["frecuencia_hz"], "{:d}"), _n(v["carga_s"], "{:.1f}")])
         lineas += _tabla(["Voz", "Estado", "WER", "CER", "RTF", "Latencia media (s)", "Latencia p90 (s)", "Tamaño (MB)",
                           "Frecuencia (Hz)", "Carga (s)"], filas)
+    if "mos" not in datos:                           # la prueba de oyentes es opcional: sin ella no hay sección
+        return lineas
     lineas += ["### 3.1 Naturalidad (MOS)", ""]
-    if "mos" not in datos:
-        return lineas + _sin_resultados("mos")
     m = datos["mos"]
     lineas += [f"{m['oyentes']} oyentes, {m['respuestas']} puntajes (1 a 5). {m['nota']}", ""]
     return lineas + _tabla(["Voz", "MOS", "± IC 95 %", "Puntajes", "IC 95 % (media por oyente)"],
@@ -247,16 +270,24 @@ def _seccion_tts(datos: dict) -> list:
 
 
 def _maquina(datos: dict) -> list:
+    """Un bloque por equipo distinto, con los resultados que se midieron en él."""
+    equipos = {}
     for clave in ("stt_grabaciones", "stt_sintetico", "vad", "tts"):
-        if clave in datos and datos[clave].get("maquina"):
-            m = datos[clave]["maquina"]
-            paquetes = ", ".join(f"{p} {v}" for p, v in m.get("paquetes", {}).items() if v)
-            return ["## Equipo de medición", "",
-                    f"- Procesador: {m.get('procesador')} ({m.get('nucleos')} núcleos)", f"- Sistema: {m.get('so')}",
-                    f"- Python: {m.get('python')}", f"- GPU: {m.get('gpu') or 'ninguna'}",
-                    f"- Paquetes: {paquetes}", "",
-                    "Los tiempos (RTF, latencia) solo se pueden comparar entre ejecuciones del mismo equipo.", ""]
-    return []
+        m = datos.get(clave, {}).get("maquina")
+        if m:
+            huella = (m.get("procesador"), m.get("nucleos"), m.get("so"), m.get("python"), m.get("gpu"))
+            equipos.setdefault(huella, (m, []))[1].append(clave)
+    if not equipos:
+        return []
+    lineas = ["## Equipo de medición", ""]
+    for m, claves in equipos.values():
+        paquetes = ", ".join(f"{p} {v}" for p, v in m.get("paquetes", {}).items() if v)
+        if len(equipos) > 1:
+            lineas.append(f"Resultados: {', '.join(claves)}")
+        lineas += [f"- Procesador: {m.get('procesador')} ({m.get('nucleos')} núcleos)", f"- Sistema: {m.get('so')}",
+                   f"- Python: {m.get('python')}", f"- GPU: {m.get('gpu') or 'ninguna'}",
+                   f"- Paquetes: {paquetes}", ""]
+    return lineas + ["Los tiempos (RTF, latencia) solo se pueden comparar entre ejecuciones del mismo equipo.", ""]
 
 
 def generar_markdown(datos: dict, graficas) -> str:

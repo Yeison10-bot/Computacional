@@ -55,18 +55,28 @@ def _como_wav16(x: np.ndarray) -> np.ndarray:
 
 # ---------------------------------------------------------------- grabaciones
 
-def cargar_grabaciones(limite: int | None = None) -> list:
+FRASES_GRABACIONES = ("prueba", "entrenamiento", "todas")
+
+
+def cargar_grabaciones(limite: int | None = None, frases: str = "prueba") -> list:
+    """Grabaciones reales. Por defecto solo las frases de prueba: es el corpus de evaluación (docs/05, sección 6)
+    y el único en el que la intención de punta a punta es honesta, porque el clasificador se entrenó con los
+    textos de entrenamiento."""
+    if frases not in FRASES_GRABACIONES:
+        raise ValueError(f"frases debe ser uno de {FRASES_GRABACIONES}, no {frases!r}.")
     base = config.carpeta_grabaciones()
     filas = grabaciones._leer_metadatos(base / "metadatos.csv")
     muestras = []
     for fila in filas:
+        if frases != "todas" and fila.get("conjunto") != frases:
+            continue
         ruta = base / fila["archivo"]
         if not ruta.is_file():
             continue
         muestras.append(Muestra(
             id=f"{fila['hablante']}_{fila['frase_id']}", hablante=fila["hablante"], texto=fila["texto"],
             intencion=fila["intencion"], audio=audio.decodificar(ruta.read_bytes()), condicion="limpio",
-            segmentos_voz=None, metadatos={"sintetico": False}))
+            segmentos_voz=None, metadatos={"sintetico": False, "conjunto": fila.get("conjunto", "")}))
         if limite is not None and len(muestras) >= limite:
             break
     if not muestras:
@@ -226,7 +236,7 @@ def cargar_ruido(semilla: int = 42) -> list:
 
 def cargar(nombre: str, limite: int | None = None, semilla: int = 42, **opciones) -> list:
     if nombre == "grabaciones":
-        return cargar_grabaciones(limite)
+        return cargar_grabaciones(limite, **opciones)
     if nombre == "sintetico":
         return cargar_sintetico(semilla=semilla, limite=limite, **opciones)
     if nombre == "ruido":

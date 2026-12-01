@@ -6,9 +6,9 @@ resto de la aplicación no cambian: el motor activo y el modelo se eligen en el 
 
 Todos los motores reciben audio float32 a 16 kHz mono y devuelven el texto reconocido.
 
-Vosk y Parakeet son motores opcionales (se instalan con requirements-evaluacion.txt): se registran siempre, pero
-importan su biblioteca solo al cargar el modelo. La aplicación sigue usando faster-whisper "small" por defecto;
-para probarlos basta VOZ_STT_MOTOR=vosk (o parakeet) y VOZ_STT_MODELO con el modelo correspondiente.
+Parakeet es el motor por defecto (el elegido en la evaluación con grabaciones reales); faster-whisper y Vosk se
+eligen con VOZ_STT_MOTOR. Parakeet y Vosk importan su biblioteca solo al cargar el modelo (onnx-asr viene en
+requirements.txt; vosk, en requirements-evaluacion.txt).
 """
 
 import json
@@ -178,9 +178,10 @@ class FasterWhisper(MotorSTT):
             return self._transcribir(audio, prompt)
 
 
-# ---------------------------------------------------------------- motores opcionales (Vosk, Parakeet)
+# ---------------------------------------------------------------- Vosk y Parakeet
 
-PISTA_INSTALACION = "Instale las bibliotecas opcionales con: pip install -r requirements-evaluacion.txt"
+PISTA_INSTALACION = ("Instale las bibliotecas con: pip install -r requirements.txt (Parakeet) o "
+                     "pip install -r requirements-evaluacion.txt (Vosk)")
 URL_VOSK = "https://alphacephei.com/vosk/models/vosk-model-{modelo}.zip"
 REPOSITORIO_PARAKEET = "istupakov/parakeet-tdt-0.6b-v3-onnx"
 
@@ -303,9 +304,13 @@ class Parakeet(MotorSTT):
     def ruta_modelo(self) -> Path:
         return self.carpeta / "parakeet" / self.modelo
 
+    def descargado(self) -> bool:
+        ruta = self.ruta_modelo
+        return (ruta / "vocab.txt").exists() and any(ruta.glob("encoder-model*.onnx"))
+
     def descargar(self):
         ruta = self.ruta_modelo
-        if (ruta / "vocab.txt").exists() and any(ruta.glob("encoder-model*.onnx")):
+        if self.descargado():
             return
         if not self.descarga_automatica:
             raise errores.ModeloNoDisponible(f"Falta el modelo Parakeet '{self.modelo}' en {ruta}.")

@@ -33,8 +33,12 @@ def unidades(cantidad) -> str:
 
 
 def nombre_hablado(nombre: str) -> str:
-    """El nombre del catálogo sin símbolos: "Galletas / avena (sin sal)" -> "Galletas o avena, sin sal"."""
-    texto = nombre.replace("/", " o ").replace("(", ", ").replace(")", " ")
+    """El nombre del catálogo sin símbolos: "Galletas / avena (sin sal)" -> "Galletas o avena, sin sal".
+
+    El guion bajo de los nombres que vienen de las clases del detector ("leche_entera") se lee como espacio; si no,
+    limpiar_voz lo borra y queda "lecheentera".
+    """
+    texto = nombre.replace("_", " ").replace("/", " o ").replace("(", ", ").replace(")", " ")
     texto = re.sub(r"\s+", " ", texto).strip()
     return re.sub(r"\s+,", ",", texto).strip(", ")
 

@@ -164,6 +164,16 @@ def test_grabaciones_respeta_el_limite(carpeta):
     assert len(conjuntos.cargar_grabaciones(limite=2)) == 2
 
 
+def test_grabaciones_usa_por_defecto_solo_las_frases_de_prueba(carpeta):
+    senal = np.zeros(FS, np.float32)
+    grabaciones.guardar("ana", "p001", "prueba", senal)
+    grabaciones.guardar("ana", "e001", "entrenamiento", senal)
+    assert [m.id for m in conjuntos.cargar_grabaciones()] == ["ana_p001"]
+    assert [m.id for m in conjuntos.cargar_grabaciones(frases="entrenamiento")] == ["ana_e001"]
+    assert len(conjuntos.cargar_grabaciones(frases="todas")) == 2
+    assert conjuntos.cargar_grabaciones()[0].metadatos["conjunto"] == "prueba"
+
+
 def test_cargar_por_nombre(carpeta):
     assert conjuntos.cargar("grabaciones") == []
     with pytest.raises(ValueError):

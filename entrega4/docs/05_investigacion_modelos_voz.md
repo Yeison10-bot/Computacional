@@ -407,10 +407,10 @@ el proyecto **compara modelos preentrenados** y solo haría ajuste fino si los e
 de dominio (nombres de productos de la cafetería, números, cantidades) lo justifican.
 El clasificador de intenciones TF-IDF ya está entrenado.
 
-**Corpus de prueba.** Grabaciones propias de los integrantes (idealmente con acentos
-colombianos distintos) de unas 100 a 200 frases del dominio: consultas de inventario
-("¿cuántas galletas cuca quedan?", "¿cuánto cuesta la leche entera?"), ventas y reposición. Cada frase con su transcripción de
-referencia y su intención esperada. Se grabará a 16 kHz mono.
+**Corpus de prueba.** Grabaciones propias del autor de las 100 frases de prueba del dominio
+(`frases_prueba.csv`): consultas de inventario ("¿cuántas galletas cuca quedan?", "¿cuánto cuesta
+la leche entera?"), ventas y reposición. Cada frase tiene su transcripción de referencia y su
+intención esperada. Se graban a 16 kHz mono en la página de grabaciones de la aplicación.
 
 **Métricas y procedimiento**
 
@@ -418,9 +418,9 @@ referencia y su intención esperada. Se grabará a 16 kHz mono.
    I inserciones y N el número de palabras de la referencia. **CER** es lo mismo a nivel
    de caracteres. Se normaliza el texto (minúsculas, sin signos de puntuación, números
    unificados) antes de comparar, con la biblioteca `jiwer`.
-2. **Velocidad:** RTF = tiempo de procesamiento / duración del audio, medido en las dos
-   máquinas (portátil con GPU y CPU sola) con el mismo audio, tras una pasada de
-   calentamiento y promediando varias repeticiones. Además, la **latencia de extremo a
+2. **Velocidad:** RTF = tiempo de procesamiento / duración del audio, medido en CPU tras una
+   llamada de calentamiento por modelo; los tiempos solo se comparan entre modelos medidos
+   en el mismo equipo. Además, la **latencia de extremo a
    extremo**: desde el fin de la voz hasta el primer audio de respuesta.
 3. **Exactitud de intención de extremo a extremo:** audio → VAD → ASR → clasificador
    TF-IDF, comparando la intención predicha con la esperada; se contrasta con la
@@ -429,11 +429,7 @@ referencia y su intención esperada. Se grabará a 16 kHz mono.
 4. **Inteligibilidad del TTS por ida y vuelta:** sintetizar las frases de respuesta,
    transcribirlas con un ASR fijo de buena calidad (`medium`) y calcular el WER contra
    el texto original. Un TTS inteligible da WER bajo.
-5. **Prueba MOS pequeña:** 5 a 10 oyentes puntúan de 1 a 5 la naturalidad de unas
-   10 frases por voz, con orden aleatorio y sin conocer qué modelo es. Se informa la
-   media y el intervalo de confianza; es una prueba informal por el tamaño de la
-   muestra.
-6. **VAD:** etiquetas por fotograma (voz / no voz) a partir de grabaciones limpias con
+5. **VAD:** etiquetas por fotograma (voz / no voz) a partir de grabaciones limpias con
    marcas manuales o automáticas revisadas. Se mezclan con ruido (ruido de cafetería,
    ventilador, música) a **SNR de 20, 10, 5 y 0 dB**. Se calculan precisión, exhaustividad
    (recall) y F1 por fotograma = 2PR/(P+R), y se observa también cuántas alucinaciones

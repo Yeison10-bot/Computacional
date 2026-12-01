@@ -28,7 +28,7 @@ flowchart LR
 
 | Paso | Dónde ocurre | Qué hace |
 |---|---|---|
-| Voz → texto | Backend (`voz/`) | El navegador graba el audio y lo envía; el servidor detecta si hay voz (Silero VAD) y la transcribe con Whisper (faster-whisper), todo en local |
+| Voz → texto | Backend (`voz/`) | El navegador graba el audio y lo envía; el servidor detecta si hay voz (Silero VAD) y la transcribe con Parakeet (onnx-asr), todo en local |
 | Texto → intención | Backend (`lenguaje/clasificador.py`) | Clasifica la pregunta; si la confianza es baja, la intención es `desconocida` |
 | Texto → entidades | Backend (`lenguaje/entidades.py`) | Detecta el producto y el periodo mencionados |
 | Consulta | Backend (`lenguaje/consultas.py`) | Lee de la base solo lo que la intención necesita (solo lectura) |
@@ -265,7 +265,7 @@ flowchart LR
     MIC["Micrófono<br/>(webm/opus)"] --> DEC["Decodificación<br/>16 kHz mono (PyAV)"]
     DEC --> VAD["VAD<br/>Silero"]
     VAD -->|"sin voz"| NADA["hay_voz = false<br/>(no se transcribe)"]
-    VAD -->|"con voz, recortada"| ASR["Whisper<br/>(faster-whisper)"]
+    VAD -->|"con voz, recortada"| ASR["Parakeet<br/>(onnx-asr)"]
     ASR --> TXT["Texto"]
 ```
 
@@ -274,13 +274,17 @@ flowchart LR
    más de 10 MB.
 2. **VAD** (`voz/vad.py`): Silero VAD calcula los tramos con voz. Se recorta el silencio del
    inicio y del final (con 0,25 s de margen) y, si no hay voz, se responde `hay_voz: false`
-   **sin llamar a Whisper**: Whisper inventa texto ("Gracias por ver el video") cuando recibe
+   **sin llamar al reconocedor**: Whisper, por ejemplo, inventa texto ("Gracias por ver el video") cuando recibe
    silencio o ruido.
-3. **Reconocimiento** (`voz/stt.py`): faster-whisper en español, con un *prompt* inicial que
-   contiene el vocabulario de la cafetería (los nombres de los productos activos del catálogo,
-   como Crakeña, Ducales o Cuca, y palabras como existencias o ventas) para sesgar
-   la transcripción hacia esas palabras; `POST /api/voz/transcribir` lo arma con la base y, si no
-   puede leerla, usa un texto fijo con el catálogo inicial; se puede desactivar con `VOZ_STT_PROMPT=false`.
+3. **Reconocimiento** (`voz/stt.py`): Parakeet-TDT-0.6B-v3 de NVIDIA en su versión `int8`,
+   ejecutado en la CPU con ONNX Runtime mediante `onnx-asr`, sin PyTorch ni NeMo. Se eligió porque
+   tuvo el menor error de palabras con las grabaciones reales y es rápido en CPU
+   ([resultados](evidencias/voz/resultados_voz.md)). Whisper (faster-whisper) queda como alternativa
+   con `VOZ_STT_MOTOR=faster-whisper`: recibe un *prompt* inicial con el vocabulario de la cafetería
+   (los nombres de los productos activos del catálogo, como Crakeña, Ducales o Cuca, y palabras como
+   existencias o ventas) para sesgar la transcripción hacia esas palabras; `POST /api/voz/transcribir`
+   lo arma con la base y, si no puede leerla, usa un texto fijo con el catálogo inicial; se puede
+   desactivar con `VOZ_STT_PROMPT=false`. Parakeet no admite *prompt*.
 4. **Síntesis** (`voz/tts.py`): Piper genera el WAV de la respuesta.
 
 ### 10.2 Modelos
@@ -288,22 +292,25 @@ flowchart LR
 | Etapa | Modelo | Tamaño | Notas |
 |---|---|---|---|
 | VAD | Silero VAD v6 (ONNX) | ~2 MB | Viene dentro del paquete `faster-whisper`; no se descarga |
-| Reconocimiento | Whisper `small` (faster-whisper, CTranslate2) | ~460 MB | Predeterminado. También `tiny`, `base`, `medium`, `large-v3`, `turbo` |
+| Reconocimiento | Parakeet-TDT-0.6B-v3 `int8` (onnx-asr, ONNX Runtime) | ~640 MB | Predeterminado |
+| Reconocimiento (alternativa) | Whisper `small` (faster-whisper, CTranslate2) | ~460 MB | Con `VOZ_STT_MOTOR=faster-whisper`. También `tiny`, `base`, `medium`, `large-v3`, `turbo` |
 | Síntesis | Piper `es_MX-claude-high` | ~63 MB | Español de México, calidad alta |
 
-Cada etapa es un **registro de motores** (`MOTORES_STT`, `MOTORES_TTS`): agregar otro motor
-(Vosk, wav2vec2, Parakeet...) consiste en una clase nueva con `@registrar_stt("nombre")`, sin
+Cada etapa es un **registro de motores** (`MOTORES_STT`, `MOTORES_TTS`). Hay tres reconocedores
+registrados: `parakeet`, `faster-whisper` y `vosk` (este último necesita `requirements-evaluacion.txt`).
+Agregar otro (wav2vec2, por ejemplo) consiste en una clase nueva con `@registrar_stt("nombre")`, sin
 tocar la API; el motor activo se elige en el `.env`.
 
 ### 10.3 Dónde quedan los archivos y cómo descargarlos
 
 Los modelos se guardan en `modelos_voz/` (en la raíz del proyecto, fuera de git):
-`modelos_voz/whisper/<tamaño>/` y `modelos_voz/piper/<voz>.onnx`. Para dejar todo listo y
+`modelos_voz/parakeet/tdt-0.6b-v3/`, `modelos_voz/whisper/<tamaño>/` (solo si se usa Whisper) y
+`modelos_voz/piper/<voz>.onnx`. Para dejar todo listo y
 trabajar sin conexión:
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.app.voz.descargar_modelos
-# o elegir otros: ... descargar_modelos --whisper small base --voz es_MX-claude-high
+# además Whisper, para usarlo como alternativa: ... descargar_modelos --whisper small
 ```
 
 `instalar.ps1` ejecuta este paso. Lo que ya está descargado no se vuelve a bajar. Si falta un
@@ -315,11 +322,11 @@ en memoria al primer uso (la primera petición tarda más) y se reutilizan despu
 
 | Clave | Valor por defecto | Significado |
 |---|---|---|
-| `VOZ_STT_MODELO` | `small` | Tamaño de Whisper |
-| `VOZ_STT_DISPOSITIVO` | `auto` | `auto` usa la GPU NVIDIA si hay y si no la CPU; también `cpu` o `cuda` |
-| `VOZ_STT_PROMPT` | `true` | Prompt inicial con vocabulario del dominio |
+| `VOZ_STT_MODELO` | `tdt-0.6b-v3` | Modelo del reconocedor; con `faster-whisper`, el tamaño de Whisper (`small` por defecto) |
+| `VOZ_STT_DISPOSITIVO` | `auto` | Solo Whisper: `auto` usa la GPU NVIDIA si hay y si no la CPU; también `cpu` o `cuda`. Parakeet usa la CPU |
+| `VOZ_STT_PROMPT` | `true` | Solo Whisper: prompt inicial con vocabulario del dominio |
 | `VOZ_TTS_VOZ` | `es_MX-claude-high` | Voz de Piper |
-| `VOZ_STT_MOTOR`, `VOZ_TTS_MOTOR` | `faster-whisper`, `piper` | Motor activo de cada etapa |
+| `VOZ_STT_MOTOR`, `VOZ_TTS_MOTOR` | `parakeet`, `piper` | Motor activo de cada etapa (reconocimiento: `parakeet`, `faster-whisper` o `vosk`) |
 | `VOZ_MODELOS_DIR` | `modelos_voz` | Carpeta de modelos |
 | `VOZ_DESCARGA_AUTOMATICA` | `true` | Descargar al primer uso lo que falte |
 | `VOZ_AUDIO_MAX_S`, `VOZ_SUBIDA_MAX_MB` | `30`, `10` | Límites de duración y de tamaño del audio |
@@ -329,13 +336,16 @@ Todas son opcionales: sin ellas se usan los valores por defecto.
 
 ### 10.5 CPU frente a GPU
 
+Parakeet corre en la CPU: con las 100 grabaciones de prueba, en un portátil con Intel Core i5-12500H,
+tardó en promedio 0,50 s por frase (RTF de 0,24), frente a 1,89 s de Whisper `small` (RTF de 0,90).
+
 En CPU, faster-whisper usa cuantización `int8`; con GPU NVIDIA usa `float16` (necesita las
 librerías CUDA/cuBLAS instaladas). Con `VOZ_STT_DISPOSITIVO=auto`, si la GPU se anuncia pero
 falla al cargar, el servicio vuelve a la CPU y sigue funcionando. Medición de humo con modelos
 reales **en CPU** (Whisper `small` int8, frases de 1,4 a 2,8 s de voz, una sola prueba, sin
 repeticiones): transcripción ≈ 1,2 s por frase una vez cargado el modelo (≈ 2,4 s la primera
 vez, que incluye la carga), VAD ≈ 0,01 s y síntesis de Piper ≈ 0,1 s por frase. No se midió en GPU.
-Con una CPU más lenta conviene `VOZ_STT_MODELO=base`, que es más rápido y algo menos exacto.
+Si se usa Whisper en una CPU lenta, conviene `VOZ_STT_MODELO=base`, que es más rápido y algo menos exacto.
 
 ### 10.6 Grabaciones para evaluar la transcripción
 
@@ -363,7 +373,7 @@ Desde la raíz del proyecto:
 # Pruebas automáticas (requiere pip install pytest)
 .\.venv\Scripts\python.exe -m pytest backend\tests -q
 
-# Descargar los modelos de voz (Whisper y Piper) para trabajar sin conexión
+# Descargar los modelos de voz (Parakeet y Piper) para trabajar sin conexión
 .\.venv\Scripts\python.exe -m backend.app.voz.descargar_modelos
 
 # Prueba de humo con los modelos reales (se omite si no están descargados); -s muestra los tiempos

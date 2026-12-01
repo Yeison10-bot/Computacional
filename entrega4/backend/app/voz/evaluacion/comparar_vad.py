@@ -263,7 +263,8 @@ def main(args) -> int:
 
     sintetico = conjuntos.cargar("sintetico", limite=args.limite, semilla=args.semilla) \
         if args.conjunto in ("sintetico", "todos") else []
-    grab = conjuntos.cargar("grabaciones", limite=args.limite) if args.conjunto in ("grabaciones", "todos") else []
+    grab = conjuntos.cargar("grabaciones", limite=args.limite, frases=getattr(args, "frases", "prueba")) \
+        if args.conjunto in ("grabaciones", "todos") else []
     ruido = conjuntos.cargar("ruido", semilla=args.semilla)
     resultado = ejecutar(sintetico, grab, ruido, detectores_vad.FABRICAS, motores_stt.crear_motor,
                          modelo=args.modelo, dispositivo=args.dispositivo, semilla=args.semilla)

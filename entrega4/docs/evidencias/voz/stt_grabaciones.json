@@ -1,0 +1,1303 @@
+{
+  "tipo": "stt",
+  "conjunto": "grabaciones",
+  "sintetico": false,
+  "semilla": 42,
+  "fecha": "2026-11-30T23:45:21",
+  "n_muestras": 100,
+  "vad": "silero-vad",
+  "catalogo_productos": [
+    "Avena original",
+    "Galleta Crakeña",
+    "Galletas Ducales",
+    "Leche entera",
+    "Galleta Cuca"
+  ],
+  "maquina": {
+    "procesador": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "nucleos": 16,
+    "so": "Windows-10-10.0.26200-SP0",
+    "python": "3.11.0",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "dispositivo": "cpu",
+    "paquetes": {
+      "faster-whisper": "1.2.1",
+      "ctranslate2": "4.9.1",
+      "onnxruntime": "1.32.0",
+      "onnx-asr": "0.12.0",
+      "vosk": "0.3.45",
+      "piper-tts": "1.8.0",
+      "kokoro-onnx": "0.6.1",
+      "jiwer": "4.0.0",
+      "numpy": "2.4.6"
+    }
+  },
+  "configs": {
+    "whisper:tiny": {
+      "estado": "ok",
+      "motor": "faster-whisper",
+      "modelo": "tiny",
+      "dispositivo": "cpu",
+      "tamano_mb": 74.5822,
+      "carga_s": 0.2303,
+      "global": {
+        "n_clips": 100,
+        "clips_sin_voz": 0,
+        "wer": 0.6926,
+        "cer": 0.4215,
+        "rtf": 0.3071,
+        "latencia_media_s": 0.6473,
+        "latencia_p90_s": 1.3111,
+        "intencion_exactitud": 0.5,
+        "intencion_exactitud_referencia": 0.91,
+        "producto_exactitud": 0.4737,
+        "producto_n": 19,
+        "recall_dominio": 0.3654,
+        "palabras_dominio_n": 52,
+        "recall_dominio_por_palabra": {
+          "avena": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "avenitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "crakena": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "cuca": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cucas": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuesta": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "cuquitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "ducales": {
+            "encontradas": 1,
+            "total": 3
+          },
+          "galleta": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "galletas": {
+            "encontradas": 2,
+            "total": 6
+          },
+          "inventario": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "leche": {
+            "encontradas": 2,
+            "total": 5
+          },
+          "lechita": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "movimiento": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "precio": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "precios": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "quedan": {
+            "encontradas": 0,
+            "total": 3
+          },
+          "reponer": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "reposicion": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "stock": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "vende": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "vendemos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendido": {
+            "encontradas": 3,
+            "total": 5
+          },
+          "vendimos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendio": {
+            "encontradas": 0,
+            "total": 3
+          }
+        },
+        "sustituciones_top": [
+          {
+            "ref": "quedan",
+            "hip": "queda",
+            "veces": 2
+          },
+          {
+            "ref": "galletas",
+            "hip": "galleta",
+            "veces": 2
+          },
+          {
+            "ref": "mas",
+            "hip": "mal",
+            "veces": 2
+          },
+          {
+            "ref": "en",
+            "hip": "a",
+            "veces": 2
+          },
+          {
+            "ref": "de",
+            "hip": "y",
+            "veces": 2
+          },
+          {
+            "ref": "para",
+            "hip": "a",
+            "veces": 2
+          },
+          {
+            "ref": "cuantas",
+            "hip": "cuantasitas",
+            "veces": 1
+          },
+          {
+            "ref": "me",
+            "hip": "en",
+            "veces": 1
+          },
+          {
+            "ref": "puedes",
+            "hip": "el",
+            "veces": 1
+          },
+          {
+            "ref": "decir",
+            "hip": "puede",
+            "veces": 1
+          }
+        ]
+      },
+      "por_condicion": {
+        "limpio": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.6926,
+          "cer": 0.4215,
+          "rtf": 0.3071,
+          "latencia_media_s": 0.6473,
+          "latencia_p90_s": 1.3111,
+          "intencion_exactitud": 0.5,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.4737,
+          "producto_n": 19,
+          "recall_dominio": 0.3654,
+          "palabras_dominio_n": 52
+        }
+      },
+      "por_conjunto": {
+        "prueba": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.6926,
+          "cer": 0.4215,
+          "rtf": 0.3071,
+          "latencia_media_s": 0.6473,
+          "latencia_p90_s": 1.3111,
+          "intencion_exactitud": 0.5,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.4737,
+          "producto_n": 19,
+          "recall_dominio": 0.3654,
+          "palabras_dominio_n": 52
+        }
+      }
+    },
+    "whisper:base": {
+      "estado": "ok",
+      "motor": "faster-whisper",
+      "modelo": "base",
+      "dispositivo": "cpu",
+      "tamano_mb": 141.0336,
+      "carga_s": 0.3697,
+      "global": {
+        "n_clips": 100,
+        "clips_sin_voz": 0,
+        "wer": 0.587,
+        "cer": 0.3251,
+        "rtf": 0.5305,
+        "latencia_media_s": 1.1183,
+        "latencia_p90_s": 2.5717,
+        "intencion_exactitud": 0.52,
+        "intencion_exactitud_referencia": 0.91,
+        "producto_exactitud": 0.4211,
+        "producto_n": 19,
+        "recall_dominio": 0.4231,
+        "palabras_dominio_n": 52,
+        "recall_dominio_por_palabra": {
+          "avena": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "avenitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "crakena": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "cuca": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "cucas": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuesta": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuquitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "ducales": {
+            "encontradas": 2,
+            "total": 3
+          },
+          "galleta": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "galletas": {
+            "encontradas": 3,
+            "total": 6
+          },
+          "inventario": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "leche": {
+            "encontradas": 2,
+            "total": 5
+          },
+          "lechita": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "movimiento": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "precio": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "precios": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "quedan": {
+            "encontradas": 0,
+            "total": 3
+          },
+          "reponer": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "reposicion": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "stock": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "vende": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "vendemos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendido": {
+            "encontradas": 4,
+            "total": 5
+          },
+          "vendimos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendio": {
+            "encontradas": 0,
+            "total": 3
+          }
+        },
+        "sustituciones_top": [
+          {
+            "ref": "cuantas",
+            "hip": "cuanta",
+            "veces": 3
+          },
+          {
+            "ref": "galletas",
+            "hip": "galleta",
+            "veces": 3
+          },
+          {
+            "ref": "decir",
+            "hip": "ir",
+            "veces": 2
+          },
+          {
+            "ref": "las",
+            "hip": "la",
+            "veces": 2
+          },
+          {
+            "ref": "se",
+            "hip": "de",
+            "veces": 2
+          },
+          {
+            "ref": "cuquitas",
+            "hip": "taso",
+            "veces": 1
+          },
+          {
+            "ref": "quedan",
+            "hip": "queda",
+            "veces": 1
+          },
+          {
+            "ref": "cuantas",
+            "hip": "para",
+            "veces": 1
+          },
+          {
+            "ref": "bolsas",
+            "hip": "estar",
+            "veces": 1
+          },
+          {
+            "ref": "de",
+            "hip": "bolsa",
+            "veces": 1
+          }
+        ]
+      },
+      "por_condicion": {
+        "limpio": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.587,
+          "cer": 0.3251,
+          "rtf": 0.5305,
+          "latencia_media_s": 1.1183,
+          "latencia_p90_s": 2.5717,
+          "intencion_exactitud": 0.52,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.4211,
+          "producto_n": 19,
+          "recall_dominio": 0.4231,
+          "palabras_dominio_n": 52
+        }
+      },
+      "por_conjunto": {
+        "prueba": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.587,
+          "cer": 0.3251,
+          "rtf": 0.5305,
+          "latencia_media_s": 1.1183,
+          "latencia_p90_s": 2.5717,
+          "intencion_exactitud": 0.52,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.4211,
+          "producto_n": 19,
+          "recall_dominio": 0.4231,
+          "palabras_dominio_n": 52
+        }
+      }
+    },
+    "whisper:small": {
+      "estado": "ok",
+      "motor": "faster-whisper",
+      "modelo": "small",
+      "dispositivo": "cpu",
+      "tamano_mb": 463.6897,
+      "carga_s": 0.9392,
+      "global": {
+        "n_clips": 100,
+        "clips_sin_voz": 0,
+        "wer": 0.3963,
+        "cer": 0.2456,
+        "rtf": 0.8978,
+        "latencia_media_s": 1.8925,
+        "latencia_p90_s": 1.9916,
+        "intencion_exactitud": 0.66,
+        "intencion_exactitud_referencia": 0.91,
+        "producto_exactitud": 0.6842,
+        "producto_n": 19,
+        "recall_dominio": 0.6346,
+        "palabras_dominio_n": 52,
+        "recall_dominio_por_palabra": {
+          "avena": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "avenitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "crakena": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "cuca": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "cucas": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuesta": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "cuquitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "ducales": {
+            "encontradas": 3,
+            "total": 3
+          },
+          "galleta": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "galletas": {
+            "encontradas": 3,
+            "total": 6
+          },
+          "inventario": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "leche": {
+            "encontradas": 3,
+            "total": 5
+          },
+          "lechita": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "movimiento": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "precio": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "precios": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "quedan": {
+            "encontradas": 1,
+            "total": 3
+          },
+          "reponer": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "reposicion": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "stock": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "vende": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "vendemos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendido": {
+            "encontradas": 4,
+            "total": 5
+          },
+          "vendimos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendio": {
+            "encontradas": 2,
+            "total": 3
+          }
+        },
+        "sustituciones_top": [
+          {
+            "ref": "galletas",
+            "hip": "galleta",
+            "veces": 3
+          },
+          {
+            "ref": "productos",
+            "hip": "producto",
+            "veces": 2
+          },
+          {
+            "ref": "cuquitas",
+            "hip": "pitas",
+            "veces": 1
+          },
+          {
+            "ref": "decir",
+            "hip": "para",
+            "veces": 1
+          },
+          {
+            "ref": "cuantas",
+            "hip": "estas",
+            "veces": 1
+          },
+          {
+            "ref": "tengo",
+            "hip": "siento",
+            "veces": 1
+          },
+          {
+            "ref": "en",
+            "hip": "a",
+            "veces": 1
+          },
+          {
+            "ref": "la",
+            "hip": "vitrinas",
+            "veces": 1
+          },
+          {
+            "ref": "cuantos",
+            "hip": "dos",
+            "veces": 1
+          },
+          {
+            "ref": "hay",
+            "hip": "ahi",
+            "veces": 1
+          }
+        ]
+      },
+      "por_condicion": {
+        "limpio": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.3963,
+          "cer": 0.2456,
+          "rtf": 0.8978,
+          "latencia_media_s": 1.8925,
+          "latencia_p90_s": 1.9916,
+          "intencion_exactitud": 0.66,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.6842,
+          "producto_n": 19,
+          "recall_dominio": 0.6346,
+          "palabras_dominio_n": 52
+        }
+      },
+      "por_conjunto": {
+        "prueba": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.3963,
+          "cer": 0.2456,
+          "rtf": 0.8978,
+          "latencia_media_s": 1.8925,
+          "latencia_p90_s": 1.9916,
+          "intencion_exactitud": 0.66,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.6842,
+          "producto_n": 19,
+          "recall_dominio": 0.6346,
+          "palabras_dominio_n": 52
+        }
+      }
+    },
+    "whisper:small:sin_prompt": {
+      "estado": "ok",
+      "motor": "faster-whisper",
+      "modelo": "small",
+      "dispositivo": "cpu",
+      "tamano_mb": 463.6897,
+      "carga_s": 0.8832,
+      "global": {
+        "n_clips": 100,
+        "clips_sin_voz": 0,
+        "wer": 0.4315,
+        "cer": 0.2639,
+        "rtf": 1.3141,
+        "latencia_media_s": 2.7701,
+        "latencia_p90_s": 4.0791,
+        "intencion_exactitud": 0.63,
+        "intencion_exactitud_referencia": 0.91,
+        "producto_exactitud": 0.3684,
+        "producto_n": 19,
+        "recall_dominio": 0.5,
+        "palabras_dominio_n": 52,
+        "recall_dominio_por_palabra": {
+          "avena": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "avenitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "crakena": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuca": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cucas": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuesta": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "cuquitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "ducales": {
+            "encontradas": 0,
+            "total": 3
+          },
+          "galleta": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "galletas": {
+            "encontradas": 2,
+            "total": 6
+          },
+          "inventario": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "leche": {
+            "encontradas": 2,
+            "total": 5
+          },
+          "lechita": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "movimiento": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "precio": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "precios": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "quedan": {
+            "encontradas": 1,
+            "total": 3
+          },
+          "reponer": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "reposicion": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "stock": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "vende": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "vendemos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendido": {
+            "encontradas": 4,
+            "total": 5
+          },
+          "vendimos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendio": {
+            "encontradas": 2,
+            "total": 3
+          }
+        },
+        "sustituciones_top": [
+          {
+            "ref": "galletas",
+            "hip": "galleta",
+            "veces": 3
+          },
+          {
+            "ref": "gracias",
+            "hip": "es",
+            "veces": 3
+          },
+          {
+            "ref": "cuantas",
+            "hip": "cuanta",
+            "veces": 2
+          },
+          {
+            "ref": "productos",
+            "hip": "producto",
+            "veces": 2
+          },
+          {
+            "ref": "cuquitas",
+            "hip": "pitas",
+            "veces": 1
+          },
+          {
+            "ref": "decir",
+            "hip": "para",
+            "veces": 1
+          },
+          {
+            "ref": "cuantas",
+            "hip": "estas",
+            "veces": 1
+          },
+          {
+            "ref": "tengo",
+            "hip": "y",
+            "veces": 1
+          },
+          {
+            "ref": "suficientes",
+            "hip": "entonces",
+            "veces": 1
+          },
+          {
+            "ref": "en",
+            "hip": "a",
+            "veces": 1
+          }
+        ]
+      },
+      "por_condicion": {
+        "limpio": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.4315,
+          "cer": 0.2639,
+          "rtf": 1.3141,
+          "latencia_media_s": 2.7701,
+          "latencia_p90_s": 4.0791,
+          "intencion_exactitud": 0.63,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.3684,
+          "producto_n": 19,
+          "recall_dominio": 0.5,
+          "palabras_dominio_n": 52
+        }
+      },
+      "por_conjunto": {
+        "prueba": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.4315,
+          "cer": 0.2639,
+          "rtf": 1.3141,
+          "latencia_media_s": 2.7701,
+          "latencia_p90_s": 4.0791,
+          "intencion_exactitud": 0.63,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.3684,
+          "producto_n": 19,
+          "recall_dominio": 0.5,
+          "palabras_dominio_n": 52
+        }
+      }
+    },
+    "parakeet": {
+      "estado": "ok",
+      "motor": "parakeet",
+      "modelo": "tdt-0.6b-v3",
+      "dispositivo": "cpu",
+      "tamano_mb": 639.4224,
+      "carga_s": 1.7543,
+      "global": {
+        "n_clips": 100,
+        "clips_sin_voz": 0,
+        "wer": 0.337,
+        "cer": 0.2418,
+        "rtf": 0.2388,
+        "latencia_media_s": 0.5035,
+        "latencia_p90_s": 0.6149,
+        "intencion_exactitud": 0.76,
+        "intencion_exactitud_referencia": 0.91,
+        "producto_exactitud": 0.4211,
+        "producto_n": 19,
+        "recall_dominio": 0.6154,
+        "palabras_dominio_n": 52,
+        "recall_dominio_por_palabra": {
+          "avena": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "avenitas": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "crakena": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuca": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cucas": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuesta": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "cuquitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "ducales": {
+            "encontradas": 0,
+            "total": 3
+          },
+          "galleta": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "galletas": {
+            "encontradas": 4,
+            "total": 6
+          },
+          "inventario": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "leche": {
+            "encontradas": 2,
+            "total": 5
+          },
+          "lechita": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "movimiento": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "precio": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "precios": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "quedan": {
+            "encontradas": 3,
+            "total": 3
+          },
+          "reponer": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "reposicion": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "stock": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "vende": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "vendemos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendido": {
+            "encontradas": 5,
+            "total": 5
+          },
+          "vendimos": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "vendio": {
+            "encontradas": 2,
+            "total": 3
+          }
+        },
+        "sustituciones_top": [
+          {
+            "ref": "productos",
+            "hip": "producto",
+            "veces": 2
+          },
+          {
+            "ref": "cuquitas",
+            "hip": "quitas",
+            "veces": 1
+          },
+          {
+            "ref": "tengo",
+            "hip": "siempre",
+            "veces": 1
+          },
+          {
+            "ref": "en",
+            "hip": "a",
+            "veces": 1
+          },
+          {
+            "ref": "cucas",
+            "hip": "juca",
+            "veces": 1
+          },
+          {
+            "ref": "disponibles",
+            "hip": "disney",
+            "veces": 1
+          },
+          {
+            "ref": "crakena",
+            "hip": "craquenas",
+            "veces": 1
+          },
+          {
+            "ref": "cuantas",
+            "hip": "cuantales",
+            "veces": 1
+          },
+          {
+            "ref": "hay",
+            "hip": "ahi",
+            "veces": 1
+          },
+          {
+            "ref": "leche",
+            "hip": "esta",
+            "veces": 1
+          }
+        ]
+      },
+      "por_condicion": {
+        "limpio": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.337,
+          "cer": 0.2418,
+          "rtf": 0.2388,
+          "latencia_media_s": 0.5035,
+          "latencia_p90_s": 0.6149,
+          "intencion_exactitud": 0.76,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.4211,
+          "producto_n": 19,
+          "recall_dominio": 0.6154,
+          "palabras_dominio_n": 52
+        }
+      },
+      "por_conjunto": {
+        "prueba": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.337,
+          "cer": 0.2418,
+          "rtf": 0.2388,
+          "latencia_media_s": 0.5035,
+          "latencia_p90_s": 0.6149,
+          "intencion_exactitud": 0.76,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.4211,
+          "producto_n": 19,
+          "recall_dominio": 0.6154,
+          "palabras_dominio_n": 52
+        }
+      }
+    },
+    "vosk": {
+      "estado": "ok",
+      "motor": "vosk",
+      "modelo": "small-es-0.42",
+      "dispositivo": "cpu",
+      "tamano_mb": 57.4938,
+      "carga_s": 0.4334,
+      "global": {
+        "n_clips": 100,
+        "clips_sin_voz": 0,
+        "wer": 0.4685,
+        "cer": 0.3091,
+        "rtf": 0.1847,
+        "latencia_media_s": 0.3894,
+        "latencia_p90_s": 0.5173,
+        "intencion_exactitud": 0.62,
+        "intencion_exactitud_referencia": 0.91,
+        "producto_exactitud": 0.4211,
+        "producto_n": 19,
+        "recall_dominio": 0.4423,
+        "palabras_dominio_n": 52,
+        "recall_dominio_por_palabra": {
+          "avena": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "avenitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "crakena": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuca": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cucas": {
+            "encontradas": 0,
+            "total": 2
+          },
+          "cuesta": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "cuquitas": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "ducales": {
+            "encontradas": 1,
+            "total": 3
+          },
+          "galleta": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "galletas": {
+            "encontradas": 3,
+            "total": 6
+          },
+          "inventario": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "leche": {
+            "encontradas": 2,
+            "total": 5
+          },
+          "lechita": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "movimiento": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "precio": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "precios": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "quedan": {
+            "encontradas": 0,
+            "total": 3
+          },
+          "reponer": {
+            "encontradas": 1,
+            "total": 2
+          },
+          "reposicion": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "stock": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "vende": {
+            "encontradas": 2,
+            "total": 2
+          },
+          "vendemos": {
+            "encontradas": 1,
+            "total": 1
+          },
+          "vendido": {
+            "encontradas": 4,
+            "total": 5
+          },
+          "vendimos": {
+            "encontradas": 0,
+            "total": 1
+          },
+          "vendio": {
+            "encontradas": 2,
+            "total": 3
+          }
+        },
+        "sustituciones_top": [
+          {
+            "ref": "galletas",
+            "hip": "galleta",
+            "veces": 2
+          },
+          {
+            "ref": "cuantas",
+            "hip": "y",
+            "veces": 1
+          },
+          {
+            "ref": "cuquitas",
+            "hip": "tres",
+            "veces": 1
+          },
+          {
+            "ref": "quedan",
+            "hip": "queda",
+            "veces": 1
+          },
+          {
+            "ref": "puedes",
+            "hip": "puede",
+            "veces": 1
+          },
+          {
+            "ref": "cuantas",
+            "hip": "patas",
+            "veces": 1
+          },
+          {
+            "ref": "bolsas",
+            "hip": "bolsa",
+            "veces": 1
+          },
+          {
+            "ref": "tengo",
+            "hip": "entonces",
+            "veces": 1
+          },
+          {
+            "ref": "cuantos",
+            "hip": "entonces",
+            "veces": 1
+          },
+          {
+            "ref": "paquetes",
+            "hip": "paquete",
+            "veces": 1
+          }
+        ]
+      },
+      "por_condicion": {
+        "limpio": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.4685,
+          "cer": 0.3091,
+          "rtf": 0.1847,
+          "latencia_media_s": 0.3894,
+          "latencia_p90_s": 0.5173,
+          "intencion_exactitud": 0.62,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.4211,
+          "producto_n": 19,
+          "recall_dominio": 0.4423,
+          "palabras_dominio_n": 52
+        }
+      },
+      "por_conjunto": {
+        "prueba": {
+          "n_clips": 100,
+          "clips_sin_voz": 0,
+          "wer": 0.4685,
+          "cer": 0.3091,
+          "rtf": 0.1847,
+          "latencia_media_s": 0.3894,
+          "latencia_p90_s": 0.5173,
+          "intencion_exactitud": 0.62,
+          "intencion_exactitud_referencia": 0.91,
+          "producto_exactitud": 0.4211,
+          "producto_n": 19,
+          "recall_dominio": 0.4423,
+          "palabras_dominio_n": 52
+        }
+      }
+    }
+  }
+}

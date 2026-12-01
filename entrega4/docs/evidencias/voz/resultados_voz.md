@@ -4,6 +4,14 @@ Generado por `python -m backend.app.voz.evaluacion informe` a partir de los JSON
 
 ## Equipo de medición
 
+Resultados: stt_grabaciones
+- Procesador: Intel64 Family 6 Model 154 Stepping 3, GenuineIntel (16 núcleos)
+- Sistema: Windows-10-10.0.26200-SP0
+- Python: 3.11.0
+- GPU: NVIDIA GeForce RTX 3050 Laptop GPU
+- Paquetes: faster-whisper 1.2.1, ctranslate2 4.9.1, onnxruntime 1.32.0, onnx-asr 0.12.0, vosk 0.3.45, piper-tts 1.8.0, kokoro-onnx 0.6.1, jiwer 4.0.0, numpy 2.4.6
+
+Resultados: stt_sintetico, vad, tts
 - Procesador: AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD (24 núcleos)
 - Sistema: Windows-2022Server-10.0.20348-SP0
 - Python: 3.12.7
@@ -18,7 +26,16 @@ WER y CER sobre texto normalizado (números en palabras). RTF = tiempo del recon
 
 ### 1.1 Grabaciones reales
 
-Todavía no hay resultados. Se generan con `python -m backend.app.voz.evaluacion stt --conjunto grabaciones`.
+100 clips; VAD previo: silero-vad.
+
+| Configuración | Estado | Dispositivo | WER | CER | RTF | Latencia media (s) | Latencia p90 (s) | Intención (ASR) | Intención (texto ref.) | Producto | Palabras del dominio | Tamaño (MB) | Carga (s) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| whisper:tiny | ok | cpu | 0.693 | 0.421 | 0.31 | 0.65 | 1.31 | 0.50 | 0.91 | 0.47 | 0.37 | 75 | 0.2 |
+| whisper:base | ok | cpu | 0.587 | 0.325 | 0.53 | 1.12 | 2.57 | 0.52 | 0.91 | 0.42 | 0.42 | 141 | 0.4 |
+| whisper:small | ok | cpu | 0.396 | 0.246 | 0.90 | 1.89 | 1.99 | 0.66 | 0.91 | 0.68 | 0.63 | 464 | 0.9 |
+| whisper:small:sin_prompt | ok | cpu | 0.431 | 0.264 | 1.31 | 2.77 | 4.08 | 0.63 | 0.91 | 0.37 | 0.50 | 464 | 0.9 |
+| parakeet | ok | cpu | 0.337 | 0.242 | 0.24 | 0.50 | 0.61 | 0.76 | 0.91 | 0.42 | 0.62 | 639 | 1.8 |
+| vosk | ok | cpu | 0.469 | 0.309 | 0.18 | 0.39 | 0.52 | 0.62 | 0.91 | 0.42 | 0.44 | 57 | 0.4 |
 
 ### 1.2 Conjunto sintético (SINTÉTICO)
 
@@ -42,10 +59,24 @@ WER por condición de ruido:
 
 Regla (docs/05, sección 6): se elige el reconocedor de menor WER con RTF en CPU menor que 0,5. Las configuraciones medidas en GPU no cuentan.
 
-**Elegido: `parakeet`** (WER 0.200, RTF 0.08 en CPU).
-Decisión provisional: se tomó del conjunto sintético porque todavía no hay resultados con grabaciones reales; hay que repetirla con ellas.
+**Elegido: `parakeet`** (WER 0.337, RTF 0.24 en CPU).
 
-La pista de ajuste fino (exhaustividad de las palabras del dominio) solo se evalúa con grabaciones reales.
+Palabras del dominio: exhaustividad 0.62 < 0.90. Candidatas a ajuste fino (o a más vocabulario en el prompt):
+
+| Palabra | Exhaustividad | Encontradas | Apariciones |
+|---|---|---|---|
+| ducales | 0.00 | 0 | 3 |
+| leche | 0.40 | 2 | 5 |
+| crakena | 0.00 | 0 | 2 |
+| cuca | 0.00 | 0 | 2 |
+| cucas | 0.00 | 0 | 2 |
+| galletas | 0.67 | 4 | 6 |
+| avena | 0.50 | 1 | 2 |
+| cuesta | 0.50 | 1 | 2 |
+| cuquitas | 0.00 | 0 | 1 |
+| stock | 0.00 | 0 | 1 |
+| vendimos | 0.00 | 0 | 1 |
+| vendio | 0.67 | 2 | 3 |
 
 ## 2. Detección de actividad de voz (VAD)
 
@@ -88,7 +119,7 @@ WER de `whisper:small` con y sin el recorte del VAD (silero-vad), conjunto sinte
 | Clip entero (sin VAD) | 0.184 | 0.091 | - |
 | Recortado por el VAD | 0.195 | 0.096 | 0 |
 
-Si el WER con VAD no sube respecto al clip entero, el recorte no se come palabras.
+El WER con recorte es mayor que con el clip entero (diferencia 0.011): revise si el VAD corta palabras. Con pocos clips la diferencia puede ser ruido del propio Whisper, que a veces muestrea al azar al reintentar una frase dudosa; repita con el conjunto completo.
 
 ## 3. Síntesis de voz (TTS)
 
@@ -102,10 +133,6 @@ Si el WER con VAD no sube respecto al clip entero, el recorte no se come palabra
 | piper:es_AR-daniela-high | ok | 0.164 | 0.058 | 0.09 | 0.39 | 0.59 | 109 | 22050 | 1.2 |
 | kokoro:ef_dora | ok | 0.057 | 0.038 | 0.33 | 1.53 | 2.26 | 115 | 24000 | 0.7 |
 | kokoro:em_alex | ok | 0.050 | 0.025 | 0.21 | 0.99 | 1.77 | 115 | 24000 | 0.7 |
-
-### 3.1 Naturalidad (MOS)
-
-Todavía no hay resultados. Se generan con `python -m backend.app.voz.evaluacion mos`.
 
 ## Gráficas
 

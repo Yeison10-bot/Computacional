@@ -47,6 +47,7 @@ def test_nombre_hablado_sin_simbolos():
     assert nombre_hablado("Agua / jugo embotellado") == "Agua o jugo embotellado"
     assert nombre_hablado("Snack (papas, galletas)") == "Snack, papas, galletas"
     assert nombre_hablado("Gaseosa en lata") == "Gaseosa en lata"
+    assert nombre_hablado("leche_entera") == "leche entera"   # nombres tomados de las clases del detector
 
 
 def test_hace_cuanto():

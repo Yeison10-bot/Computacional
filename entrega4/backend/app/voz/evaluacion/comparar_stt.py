@@ -25,7 +25,7 @@ from .. import config, errores, vad
 from . import entorno, metricas, motores_stt
 
 CARPETA_EVIDENCIAS = RAIZ / "docs" / "evidencias" / "voz"
-COLUMNAS_DETALLE = ["config", "id", "condicion", "referencia", "hipotesis", "wer", "tiempo_s", "duracion_s",
+COLUMNAS_DETALLE = ["config", "id", "condicion", "conjunto", "referencia", "hipotesis", "wer", "tiempo_s", "duracion_s",
                     "intencion_esperada", "intencion_predicha", "intencion_referencia", "producto_ref", "producto_hip"]
 
 
@@ -124,18 +124,26 @@ def _evaluar_motor(motor, clips, referencias_extra, clasificar, productos, extra
             hipotesis, tiempo = "", 0.0
         extra = referencias_extra[m.id]
         filas.append({
-            "config": config_, "id": m.id, "condicion": m.condicion, "referencia": m.texto, "hipotesis": hipotesis,
+            "config": config_, "id": m.id, "condicion": m.condicion, "conjunto": m.metadatos.get("conjunto", ""),
+            "referencia": m.texto, "hipotesis": hipotesis,
             "wer": metricas.wer_frase(m.texto, hipotesis),
             "tiempo_s": tiempo, "duracion_s": clip.duracion_s if clip.hay_voz else 0.0,
             "intencion_esperada": m.intencion, "intencion_predicha": clasificar(hipotesis)["intencion"],
             "intencion_referencia": extra["intencion"], "producto_ref": extra["producto"],
             "producto_hip": _nombre_producto(hipotesis, productos, extraer),
         })
-    por_condicion = defaultdict(list)
+    por_condicion, por_conjunto = defaultdict(list), defaultdict(list)
     for f in filas:
         por_condicion[f["condicion"]].append(f)
-    return {"carga_s": carga_s, "global": resumir(filas),
-            "por_condicion": {c: resumir(v, detalle=False) for c, v in por_condicion.items()}}, filas
+        if f["conjunto"]:
+            por_conjunto[f["conjunto"]].append(f)
+    resumen = {"carga_s": carga_s, "global": resumir(filas),
+               "por_condicion": {c: resumir(v, detalle=False) for c, v in por_condicion.items()}}
+    # Grabaciones reales: el clasificador se entrenó con los textos de "entrenamiento", así que su exactitud de
+    # intención solo es honesta en "prueba". El ASR es preentrenado y no vio ningún audio: su WER vale en ambos.
+    if por_conjunto:
+        resumen["por_conjunto"] = {c: resumir(v, detalle=False) for c, v in por_conjunto.items()}
+    return resumen, filas
 
 
 def ejecutar(muestras, configs, detector, clasificar=None, productos=None, fabrica_motor=None, tamano=None,
@@ -236,7 +244,8 @@ def main(args) -> int:
     from ..vad import DetectorSilero
     from . import conjuntos
 
-    muestras = conjuntos.cargar(args.conjunto, limite=args.limite, semilla=args.semilla)
+    opciones = {"frases": getattr(args, "frases", "prueba")} if args.conjunto == "grabaciones" else {}
+    muestras = conjuntos.cargar(args.conjunto, limite=args.limite, semilla=args.semilla, **opciones)
     if not muestras:
         return 0
     resultado, filas = ejecutar(muestras, args.modelos or list(motores_stt.CONFIGS), DetectorSilero(),

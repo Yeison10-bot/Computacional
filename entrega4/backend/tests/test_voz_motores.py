@@ -220,7 +220,8 @@ def test_info_no_carga_modelos():
     assert set(info["vad"]) == {"motor", "cargado"}
 
 
-def test_servicio_reutiliza_la_misma_instancia():
+def test_servicio_reutiliza_la_misma_instancia(monkeypatch):
+    monkeypatch.setenv("VOZ_STT_MOTOR", "faster-whisper")   # tiny y base son tamaños de Whisper
     assert servicios.stt("tiny") is servicios.stt("tiny")
     assert servicios.stt("tiny") is not servicios.stt("base")
     assert servicios.tts() is servicios.tts()

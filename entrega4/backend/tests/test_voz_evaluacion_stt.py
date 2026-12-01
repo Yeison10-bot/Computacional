@@ -54,10 +54,14 @@ def test_vosk_y_parakeet_estan_registrados():
     assert stt.MOTORES_STT["faster-whisper"] is stt.FasterWhisper
 
 
-def test_la_aplicacion_sigue_usando_faster_whisper_small_por_defecto(monkeypatch):
+def test_la_aplicacion_usa_parakeet_por_defecto_y_cada_motor_su_modelo(monkeypatch):
     monkeypatch.delenv("VOZ_STT_MOTOR", raising=False)
     monkeypatch.delenv("VOZ_STT_MODELO", raising=False)
-    assert (config.stt_motor(), config.stt_modelo()) == ("faster-whisper", "small")
+    assert (config.stt_motor(), config.stt_modelo()) == ("parakeet", "tdt-0.6b-v3")
+    monkeypatch.setenv("VOZ_STT_MOTOR", "faster-whisper")
+    assert config.stt_modelo() == "small"
+    monkeypatch.setenv("VOZ_STT_MODELO", "base")
+    assert config.stt_modelo() == "base"
 
 
 def test_vosk_transcribe_audio_en_enteros_de_16_bits(tmp_path):
@@ -290,6 +294,17 @@ def test_motor_perfecto_da_wer_cero_y_misma_intencion_que_la_referencia():
     assert c["tamano_mb"] == 12.5 and c["carga_s"] >= 0
     assert set(c["por_condicion"]) == {"limpio", "snr10"}
     assert c["por_condicion"]["snr10"]["n_clips"] == 2
+    assert "por_conjunto" not in c                    # el sintético no trae conjunto de frases
+
+
+def test_grabaciones_reales_se_resumen_por_conjunto_de_frases():
+    muestras = [muestra(1), muestra(2), muestra(3)]
+    for m, nombre in zip(muestras, ("prueba", "entrenamiento", "entrenamiento")):
+        m.metadatos["conjunto"] = nombre
+    r, filas = ejecutar({"whisper:small": MotorFalso()}, muestras=muestras)
+    por = r["configs"]["whisper:small"]["por_conjunto"]
+    assert por["prueba"]["n_clips"] == 1 and por["entrenamiento"]["n_clips"] == 2
+    assert [f["conjunto"] for f in filas] == ["prueba", "entrenamiento", "entrenamiento"]
 
 
 def test_motor_que_no_oye_nada_da_wer_uno_y_no_acierta_intenciones():

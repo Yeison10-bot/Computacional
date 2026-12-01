@@ -22,6 +22,7 @@ scikit-learn         # clasificador de intenciones: TF-IDF + regresión logísti
 
 # Voz local (reconocimiento y síntesis sin servicios en la nube)
 faster-whisper       # reconocimiento de voz (Whisper en CTranslate2); incluye PyAV y el VAD Silero (onnxruntime)
+onnx-asr==0.12.0     # reconocedor por defecto: Parakeet-TDT-0.6B-v3 sobre ONNX Runtime, sin PyTorch ni NeMo
 piper-tts            # síntesis de voz (Piper, voz en español)
 
 # Gráficas y tablas

@@ -141,8 +141,9 @@ def test_markdown_sin_grabaciones_avisa_que_la_decision_es_provisional():
 
 def test_markdown_con_json_ausentes_dice_que_no_hay_resultados():
     md = informe.generar_markdown({}, graficas=[])
-    assert md.count("Todavía no hay resultados") >= 4
+    assert md.count("Todavía no hay resultados") >= 3
     assert "python -m backend.app.voz.evaluacion stt" in md
+    assert "MOS" not in md                            # sin respuestas de oyentes no se muestra la sección
 
 
 def test_markdown_solo_con_vad_no_falla():

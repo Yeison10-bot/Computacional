@@ -14,7 +14,7 @@ Carpetas útiles (ver docs/05_investigacion_modelos_voz.md, sección 6):
 import argparse
 import sys
 
-from . import comparar_stt, comparar_tts, comparar_vad, informe, mos, motores_stt, motores_tts
+from . import comparar_stt, comparar_tts, comparar_vad, conjuntos, informe, mos, motores_stt, motores_tts
 
 
 def _lista_modelos(texto: str) -> list:
@@ -34,9 +34,17 @@ def _opciones_stt(p: argparse.ArgumentParser):
     p.add_argument("--dispositivo", choices=["auto", "cpu", "cuda"], default="auto",
                    help="dispositivo de Whisper (Parakeet y Vosk siempre usan CPU)")
     p.add_argument("--semilla", type=int, default=42, help="semilla del azar (por defecto 42)")
+    _opcion_frases(p)
+
+
+def _opcion_frases(p: argparse.ArgumentParser):
+    p.add_argument("--frases", choices=list(conjuntos.FRASES_GRABACIONES), default="prueba",
+                   help="qué grabaciones reales usar: prueba (el corpus de evaluación, por defecto), entrenamiento "
+                        "o todas")
 
 
 def _opciones_vad(p: argparse.ArgumentParser):
+    _opcion_frases(p)
     p.add_argument("--conjunto", choices=list(comparar_vad.CONJUNTOS), default="todos",
                    help="grabaciones = voces reales de datos/voz/<hablante>/; sintetico = frases de prueba dichas por "
                         "voces de Piper con ruido (el F1 por cuadros solo se puede medir con él); todos = ambos. "

@@ -1,0 +1,540 @@
+{
+  "tipo": "vad",
+  "semilla": 42,
+  "fecha": "2026-11-30T23:57:55",
+  "modelo_whisper": "whisper:small",
+  "maquina": {
+    "procesador": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "nucleos": 16,
+    "so": "Windows-10-10.0.26200-SP0",
+    "python": "3.11.0",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "dispositivo": "auto",
+    "paquetes": {
+      "faster-whisper": "1.2.1",
+      "ctranslate2": "4.9.1",
+      "onnxruntime": "1.32.0",
+      "onnx-asr": "0.12.0",
+      "vosk": "0.3.45",
+      "piper-tts": "1.8.0",
+      "kokoro-onnx": "0.6.1",
+      "jiwer": "4.0.0",
+      "numpy": "2.4.6"
+    }
+  },
+  "conjuntos": {
+    "sintetico": 500,
+    "grabaciones": 100,
+    "ruido": 13
+  },
+  "detectores": {
+    "silero-vad": {
+      "estado": "ok",
+      "parametros": {
+        "threshold": 0.5,
+        "min_speech_duration_ms": 250,
+        "min_silence_duration_ms": 500,
+        "speech_pad_ms": 0
+      },
+      "rtf": 0.0019
+    },
+    "webrtc-2": {
+      "estado": "ok",
+      "parametros": {
+        "modo": 2,
+        "cuadro_ms": 30,
+        "voz_minima_ms": 90,
+        "hangover_ms": 180
+      },
+      "rtf": 0.0001
+    },
+    "webrtc-3": {
+      "estado": "ok",
+      "parametros": {
+        "modo": 3,
+        "cuadro_ms": 30,
+        "voz_minima_ms": 90,
+        "hangover_ms": 180
+      },
+      "rtf": 0.0001
+    },
+    "energia": {
+      "estado": "ok",
+      "parametros": {
+        "paso_ms": 20,
+        "margen_db": 12.0,
+        "suelo_dbfs": -60.0,
+        "voz_minima_ms": 150,
+        "hangover_ms": 150
+      },
+      "rtf": 0.0
+    }
+  },
+  "f1_sintetico": {
+    "silero-vad": {
+      "limpio": {
+        "precision": 0.9828,
+        "recall": 0.9743,
+        "f1": 0.9785,
+        "tp": 15840,
+        "fp": 278,
+        "fn": 418
+      },
+      "global": {
+        "precision": 0.839,
+        "recall": 0.9783,
+        "f1": 0.9033,
+        "tp": 79522,
+        "fp": 15264,
+        "fn": 1768
+      },
+      "snr20": {
+        "precision": 0.8501,
+        "recall": 0.9812,
+        "f1": 0.9109,
+        "tp": 15953,
+        "fp": 2814,
+        "fn": 305
+      },
+      "snr10": {
+        "precision": 0.7899,
+        "recall": 0.9823,
+        "f1": 0.8756,
+        "tp": 15970,
+        "fp": 4248,
+        "fn": 288
+      },
+      "snr5": {
+        "precision": 0.818,
+        "recall": 0.9775,
+        "f1": 0.8907,
+        "tp": 15892,
+        "fp": 3535,
+        "fn": 366
+      },
+      "snr0": {
+        "precision": 0.7833,
+        "recall": 0.976,
+        "f1": 0.8691,
+        "tp": 15867,
+        "fp": 4389,
+        "fn": 391
+      }
+    },
+    "webrtc-2": {
+      "limpio": {
+        "precision": 0.722,
+        "recall": 0.9998,
+        "f1": 0.8385,
+        "tp": 16254,
+        "fp": 6258,
+        "fn": 4
+      },
+      "global": {
+        "precision": 0.5741,
+        "recall": 0.9992,
+        "f1": 0.7292,
+        "tp": 81225,
+        "fp": 60264,
+        "fn": 65
+      },
+      "snr20": {
+        "precision": 0.5315,
+        "recall": 1.0,
+        "f1": 0.6941,
+        "tp": 16258,
+        "fp": 14333,
+        "fn": 0
+      },
+      "snr10": {
+        "precision": 0.538,
+        "recall": 1.0,
+        "f1": 0.6996,
+        "tp": 16258,
+        "fp": 13961,
+        "fn": 0
+      },
+      "snr5": {
+        "precision": 0.5577,
+        "recall": 0.9996,
+        "f1": 0.716,
+        "tp": 16251,
+        "fp": 12888,
+        "fn": 7
+      },
+      "snr0": {
+        "precision": 0.5582,
+        "recall": 0.9967,
+        "f1": 0.7156,
+        "tp": 16204,
+        "fp": 12824,
+        "fn": 54
+      }
+    },
+    "webrtc-3": {
+      "limpio": {
+        "precision": 0.8167,
+        "recall": 0.9966,
+        "f1": 0.8977,
+        "tp": 16202,
+        "fp": 3637,
+        "fn": 56
+      },
+      "global": {
+        "precision": 0.6245,
+        "recall": 0.9305,
+        "f1": 0.7474,
+        "tp": 75644,
+        "fp": 45487,
+        "fn": 5646
+      },
+      "snr20": {
+        "precision": 0.5832,
+        "recall": 0.9994,
+        "f1": 0.7365,
+        "tp": 16249,
+        "fp": 11615,
+        "fn": 9
+      },
+      "snr10": {
+        "precision": 0.5658,
+        "recall": 0.9985,
+        "f1": 0.7223,
+        "tp": 16233,
+        "fp": 12459,
+        "fn": 25
+      },
+      "snr5": {
+        "precision": 0.5985,
+        "recall": 0.8569,
+        "f1": 0.7047,
+        "tp": 13931,
+        "fp": 9346,
+        "fn": 2327
+      },
+      "snr0": {
+        "precision": 0.6072,
+        "recall": 0.8014,
+        "f1": 0.6909,
+        "tp": 13029,
+        "fp": 8430,
+        "fn": 3229
+      }
+    },
+    "energia": {
+      "limpio": {
+        "precision": 0.904,
+        "recall": 0.9961,
+        "f1": 0.9479,
+        "tp": 16195,
+        "fp": 1719,
+        "fn": 63
+      },
+      "global": {
+        "precision": 0.8807,
+        "recall": 0.4871,
+        "f1": 0.6273,
+        "tp": 39597,
+        "fp": 5365,
+        "fn": 41693
+      },
+      "snr20": {
+        "precision": 0.9136,
+        "recall": 0.8368,
+        "f1": 0.8735,
+        "tp": 13604,
+        "fp": 1286,
+        "fn": 2654
+      },
+      "snr10": {
+        "precision": 0.892,
+        "recall": 0.3312,
+        "f1": 0.483,
+        "tp": 5384,
+        "fp": 652,
+        "fn": 10874
+      },
+      "snr5": {
+        "precision": 0.7705,
+        "recall": 0.1377,
+        "f1": 0.2337,
+        "tp": 2239,
+        "fp": 667,
+        "fn": 14019
+      },
+      "snr0": {
+        "precision": 0.6763,
+        "recall": 0.1338,
+        "f1": 0.2234,
+        "tp": 2175,
+        "fp": 1041,
+        "fn": 14083
+      }
+    }
+  },
+  "deteccion_grabaciones": {
+    "silero-vad": {
+      "clips": 100,
+      "con_voz": 100,
+      "tasa": 1.0
+    },
+    "webrtc-2": {
+      "clips": 100,
+      "con_voz": 100,
+      "tasa": 1.0
+    },
+    "webrtc-3": {
+      "clips": 100,
+      "con_voz": 100,
+      "tasa": 1.0
+    },
+    "energia": {
+      "clips": 100,
+      "con_voz": 100,
+      "tasa": 1.0
+    }
+  },
+  "falsa_alarma_ruido": {
+    "silero-vad": {
+      "clips": 13,
+      "con_voz": 0,
+      "tasa": 0.0,
+      "por_tipo": {
+        "silencio": {
+          "clips": 1,
+          "con_voz": 0
+        },
+        "blanco": {
+          "clips": 4,
+          "con_voz": 0
+        },
+        "rosa": {
+          "clips": 4,
+          "con_voz": 0
+        },
+        "marron": {
+          "clips": 4,
+          "con_voz": 0
+        }
+      }
+    },
+    "webrtc-2": {
+      "clips": 13,
+      "con_voz": 11,
+      "tasa": 0.8462,
+      "por_tipo": {
+        "silencio": {
+          "clips": 1,
+          "con_voz": 0
+        },
+        "blanco": {
+          "clips": 4,
+          "con_voz": 4
+        },
+        "rosa": {
+          "clips": 4,
+          "con_voz": 3
+        },
+        "marron": {
+          "clips": 4,
+          "con_voz": 4
+        }
+      }
+    },
+    "webrtc-3": {
+      "clips": 13,
+      "con_voz": 4,
+      "tasa": 0.3077,
+      "por_tipo": {
+        "silencio": {
+          "clips": 1,
+          "con_voz": 0
+        },
+        "blanco": {
+          "clips": 4,
+          "con_voz": 3
+        },
+        "rosa": {
+          "clips": 4,
+          "con_voz": 0
+        },
+        "marron": {
+          "clips": 4,
+          "con_voz": 1
+        }
+      }
+    },
+    "energia": {
+      "clips": 13,
+      "con_voz": 4,
+      "tasa": 0.3077,
+      "por_tipo": {
+        "silencio": {
+          "clips": 1,
+          "con_voz": 0
+        },
+        "blanco": {
+          "clips": 4,
+          "con_voz": 0
+        },
+        "rosa": {
+          "clips": 4,
+          "con_voz": 0
+        },
+        "marron": {
+          "clips": 4,
+          "con_voz": 4
+        }
+      }
+    }
+  },
+  "alucinaciones": {
+    "sin_vad": {
+      "clips": 13,
+      "con_texto": 13,
+      "tasa": 1.0,
+      "llamadas_al_reconocedor": 13,
+      "ejemplos": [
+        {
+          "clip": "ruido_silencio",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_blanco_-50dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_blanco_-40dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_blanco_-30dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_blanco_-20dBFS",
+          "texto": "¡Suscríbete!"
+        }
+      ]
+    },
+    "silero-vad": {
+      "clips": 13,
+      "con_texto": 0,
+      "tasa": 0.0,
+      "llamadas_al_reconocedor": 0,
+      "ejemplos": []
+    },
+    "webrtc-2": {
+      "clips": 13,
+      "con_texto": 11,
+      "tasa": 0.8462,
+      "llamadas_al_reconocedor": 11,
+      "ejemplos": [
+        {
+          "clip": "ruido_blanco_-50dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_blanco_-40dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_blanco_-30dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_blanco_-20dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_rosa_-50dBFS",
+          "texto": "¡Suscríbete!"
+        }
+      ]
+    },
+    "webrtc-3": {
+      "clips": 13,
+      "con_texto": 4,
+      "tasa": 0.3077,
+      "llamadas_al_reconocedor": 4,
+      "ejemplos": [
+        {
+          "clip": "ruido_blanco_-50dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_blanco_-40dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_blanco_-30dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_marron_-20dBFS",
+          "texto": "Subtítulos por la comunidad de Amara.org"
+        }
+      ]
+    },
+    "energia": {
+      "clips": 13,
+      "con_texto": 4,
+      "tasa": 0.3077,
+      "llamadas_al_reconocedor": 4,
+      "ejemplos": [
+        {
+          "clip": "ruido_marron_-50dBFS",
+          "texto": "Subtítulos por la comunidad de Amara.org"
+        },
+        {
+          "clip": "ruido_marron_-40dBFS",
+          "texto": "Subtítulos por la comunidad de Amara.org"
+        },
+        {
+          "clip": "ruido_marron_-30dBFS",
+          "texto": "¡Suscríbete!"
+        },
+        {
+          "clip": "ruido_marron_-20dBFS",
+          "texto": "¡Suscríbete!"
+        }
+      ]
+    }
+  },
+  "wer_recorte": {
+    "conjunto": "grabaciones",
+    "sintetico": false,
+    "modelo": "whisper:small",
+    "detector": "silero-vad",
+    "sin_vad": {
+      "global": {
+        "wer": 0.3852,
+        "cer": 0.231,
+        "n_clips": 100
+      },
+      "por_condicion": {
+        "limpio": {
+          "wer": 0.3852,
+          "cer": 0.231,
+          "n_clips": 100
+        }
+      }
+    },
+    "con_vad": {
+      "global": {
+        "wer": 0.4019,
+        "cer": 0.248,
+        "n_clips": 100
+      },
+      "por_condicion": {
+        "limpio": {
+          "wer": 0.4019,
+          "cer": 0.248,
+          "n_clips": 100
+        }
+      },
+      "clips_sin_voz_detectada": 0
+    }
+  },
+  "dispositivo_whisper": "cpu"
+}

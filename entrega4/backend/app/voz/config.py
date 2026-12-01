@@ -26,13 +26,17 @@ def carpeta_grabaciones() -> Path:
     return Path(_texto("VOZ_GRABACIONES_DIR", str(DATOS / "voz")))
 
 
+# Modelo de cada motor de reconocimiento cuando VOZ_STT_MODELO no lo fija.
+MODELO_STT_POR_DEFECTO = {"parakeet": "tdt-0.6b-v3", "faster-whisper": "small", "vosk": "small-es-0.42"}
+
+
 def stt_motor() -> str:
-    return _texto("VOZ_STT_MOTOR", "faster-whisper")
+    # Parakeet: menor WER con las grabaciones reales y RTF en CPU < 0,5 (docs/evidencias/voz/resultados_voz.md).
+    return _texto("VOZ_STT_MOTOR", "parakeet")
 
 
 def stt_modelo() -> str:
-    # "small" (~460 MB) con int8 en CPU es el punto medio entre exactitud en español y tiempo de respuesta.
-    return _texto("VOZ_STT_MODELO", "small")
+    return _texto("VOZ_STT_MODELO", MODELO_STT_POR_DEFECTO.get(stt_motor(), "small"))
 
 
 def stt_dispositivo() -> str:
