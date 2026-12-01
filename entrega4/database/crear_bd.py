@@ -18,6 +18,7 @@ sys.path.insert(0, str(RAIZ))
 from sqlalchemy import create_engine, select, text  # noqa: E402
 from sqlalchemy.dialects import postgresql  # noqa: E402
 from sqlalchemy.engine import make_url  # noqa: E402
+from sqlalchemy.exc import OperationalError  # noqa: E402
 from sqlalchemy.schema import CreateIndex, CreateTable  # noqa: E402
 
 from backend.app.config import url_base_datos  # noqa: E402
@@ -86,9 +87,25 @@ def escribir_schema_sql():
     print("database/schema.sql actualizado")
 
 
+def credenciales_rechazadas(error):
+    """True si PostgreSQL respondió pero rechazó el usuario o la contraseña del .env. El servidor escribe el
+    motivo en el idioma de su instalación, así que se mira la severidad FATAL y no el texto."""
+    texto = str(getattr(error, "orig", None) or error)
+    return "FATAL" in texto or "no password supplied" in texto
+
+
 if __name__ == "__main__":
-    crear_base_si_no_existe()
-    Base.metadata.create_all(engine)
+    # Códigos de salida que usa instalar.ps1: 3 = contraseña rechazada (la pide de nuevo), 2 = PostgreSQL no responde.
+    try:
+        crear_base_si_no_existe()
+        Base.metadata.create_all(engine)
+    except OperationalError as e:
+        url = make_url(url_base_datos())
+        if credenciales_rechazadas(e):
+            print(f"PostgreSQL rechazó el usuario '{url.username}' o la contraseña del .env (DB_PASSWORD).")
+            sys.exit(3)
+        print(f"No se pudo conectar a PostgreSQL en {url.host}:{url.port or 5432}. ¿Está iniciado el servicio?")
+        sys.exit(2)
     print(f"Tablas: {', '.join(t.name for t in Base.metadata.sorted_tables)}")
     cargar_catalogo()
     escribir_schema_sql()

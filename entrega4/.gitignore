@@ -40,3 +40,6 @@ modelos_voz/
 
 # Grabaciones del conjunto de evaluación de voz (datos personales; respaldar aparte)
 datos/voz/
+
+# Copia de la base de datos que va en la carpeta para el profesor (database\copia_datos.py exportar ...)
+database/copia_datos.json

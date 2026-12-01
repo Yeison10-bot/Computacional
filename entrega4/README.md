@@ -25,7 +25,7 @@ La voz se reconoce y se sintetiza **en el propio equipo con modelos locales** (W
 | `vision/modelos/` | Pesos entrenados |
 | `backend/` | API con FastAPI |
 | `backend/app/lenguaje/` | Asistente de voz: clasificador de intenciones, frases de entrenamiento y prueba, entidades y respuestas |
-| `backend/app/voz/` | Voz local: decodificación de audio, detección de voz (Silero VAD), reconocimiento (faster-whisper) y síntesis (Piper) |
+| `backend/app/voz/` | Voz local: decodificación de audio, detección de voz (Silero VAD), reconocimiento (Parakeet con onnx-asr; Whisper con faster-whisper como alternativa) y síntesis (Piper) |
 | `backend/tests/` | Pruebas automáticas (pytest) del asistente y de la voz |
 | `modelos_voz/` | Modelos de voz descargados (no se versiona; se crea con el paso de descarga) |
 | `database/` | Esquema SQL y datos iniciales |
@@ -48,7 +48,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe vision\verificar_entorno.py
 
-# 1b. Modelos de voz locales (~0,6 GB, una sola vez; después la voz funciona sin internet)
+# 1b. Modelos de voz locales (~0,7 GB, una sola vez; después la voz funciona sin internet)
 .\.venv\Scripts\python.exe -m backend.app.voz.descargar_modelos
 
 # 2. Configuración: copiar la plantilla y escribir la contraseña de PostgreSQL
@@ -62,7 +62,7 @@ notepad .env
 cd frontend; npm install; cd ..
 ```
 
-Para instalar en otro equipo (por ejemplo el del profesor) desde un .zip, vea [INSTALAR.md](INSTALAR.md); el paquete se genera con `empaquetar.ps1`.
+Para instalar en otro equipo (por ejemplo el del profesor) a partir de una copia de esta carpeta, vea [INSTALAR.md](INSTALAR.md). La carpeta debe llevar la copia de la base de datos, que se genera con `.\.venv\Scripts\python.exe database\copia_datos.py exportar database\copia_datos.json`.
 
 ## Ejecución
 
@@ -84,7 +84,7 @@ cruzada, evalúa en las frases de prueba y regenera el modelo, `metricas.json` y
 .\.venv\Scripts\python.exe -m backend.app.lenguaje.entrenar
 ```
 
-Pruebas automáticas (requiere `pip install pytest`):
+Pruebas automáticas (requieren pytest, jiwer y num2words: `.\.venv\Scripts\python.exe -m pip install -r requirements-evaluacion.txt`):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend\tests -q
@@ -92,10 +92,11 @@ Pruebas automáticas (requiere `pip install pytest`):
 
 Si el archivo del modelo falta o no se puede leer, la API lo entrena en memoria al primer uso y sigue funcionando.
 
-La voz usa modelos locales: Silero VAD (detecta si hay voz), Whisper `small` con faster-whisper (voz a texto) y
-Piper `es_MX-claude-high` (texto a voz). Se descargan una sola vez con `python -m backend.app.voz.descargar_modelos`
-(lo hace `instalar.ps1`) y quedan en `modelos_voz/`. En una GPU NVIDIA se usa `float16` y en CPU `int8`; para una
-CPU lenta se puede poner `VOZ_STT_MODELO=base` en el `.env`. Detalles, configuración y tiempos en
+La voz usa modelos locales: Silero VAD (detecta si hay voz), Parakeet-TDT-0.6B-v3 `int8` con onnx-asr (voz a
+texto, en CPU) y Piper `es_MX-claude-high` (texto a voz). Se descargan una sola vez con
+`python -m backend.app.voz.descargar_modelos` (lo hace `instalar.ps1`) y quedan en `modelos_voz/`. Parakeet se
+eligió por tener el menor error con las grabaciones reales; Whisper sigue disponible con
+`VOZ_STT_MOTOR=faster-whisper` en el `.env` (`float16` en GPU NVIDIA, `int8` en CPU). Detalles, configuración y tiempos en
 [docs/04_lenguaje_natural.md](docs/04_lenguaje_natural.md), sección 10.
 
 ## Interfaz web
