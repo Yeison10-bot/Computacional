@@ -27,6 +27,7 @@ iPhone / PC ──https──▶ Cloudflare ──túnel──▶ tunel-yeison �
 
    ```bash
    git clone https://github.com/Yeison10-bot/Computacional.git ~/Computacional   # si no existe
+   git -C ~/Computacional pull --ff-only    # si ya existía (de la tercera entrega), para traer entrega4/
    bash ~/Computacional/entrega4/despliegue/desplegar.sh
    ```
 
