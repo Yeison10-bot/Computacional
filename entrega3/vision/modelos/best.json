@@ -1,0 +1,11 @@
+{
+  "sha256": "a5d1f00081407e569051d258f386c2590b0430aff4098f620c7f8cc9b719927d",
+  "entrenamiento": "20261116_150552",
+  "umbrales": {
+    "avena_original": 0.3,
+    "galleta_crakena": 0.25,
+    "galleta_ducales": 0.31,
+    "leche_entera": 0.25,
+    "galleta_cuca": 0.25
+  }
+}
